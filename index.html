@@ -2,216 +2,231 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rafturi – compară prețuri</title>
-<meta name="claude:search" content="Rafturi este un comparator de prețuri pentru produse, ca un metasearch de cumpărături. Cauți un produs (dulciuri, alimente, articole pentru copii, electronice, cafea), vezi toate magazinele care îl vând, filtrezi și ordonezi ofertele după preț, preț pe kilogram, magazin sau stoc, apoi pui în coș și plasezi comanda grupată pe magazine. Căutarea recunoaște numele produselor scrise oricum (cu sau fără spații), înțelege greșeli de tastare, cuvinte prescurtate sau lipite, cuvinte fără diacritice și filtre ca „sub 10 lei”, cu sugestii pe măsură ce scrii, și oferă căutare directă în magazinele mari când un produs lipsește din catalog. Ofertele pot fi ordonate și după preț cu livrare. Prototip cu prețuri reale din magazine online din România.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Caută – compară prețuri</title>
+<meta name="claude:search" content="Caută este un comparator de prețuri: cauți un produs și vezi toate magazinele din România care îl vând, de la cel mai mic preț, cu link spre fiecare magazin. Filtrezi după categorie, brand, preț, magazin și stoc, ordonezi ofertele după preț, preț cu livrare sau preț pe kilogram, pui în coș și comanda se împarte pe magazine. Căutarea înțelege greșeli de tastare, nume scrise lipit sau despărțit, sinonime și filtre ca „sub 10 lei”, cu sugestii pe măsură ce scrii.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Layout: one working column, max 1040px; products left, offers right from 860px up. */
-:root{--bg:#f3f5f8;--surface:#fff;--ink:#14213a;--muted:#5b6880;--line:#dbe2ea;--accent:#1f4fd8;--accent-ink:#fff;--good:#0b7a4b;--warn:#955200;--bad:#b3261e;--best:#e3f4ea;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1520;--surface:#182030;--ink:#e8edf5;--muted:#9aa7bd;--line:#2b3549;--accent:#86a8ff;--accent-ink:#0b1430;--good:#52d49b;--warn:#f0b35a;--bad:#ff8a80;--best:#143524}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1520;--surface:#182030;--ink:#e8edf5;--muted:#9aa7bd;--line:#2b3549;--accent:#86a8ff;--accent-ink:#0b1430;--good:#52d49b;--warn:#f0b35a;--bad:#ff8a80;--best:#143524}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-.num{font-variant-numeric:tabular-nums}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.muted{color:var(--muted)}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151110);--ink:light-dark(#1e1613,#f5eeea);--mut:light-dark(#6d5f58,#b7a8a0);--line:light-dark(#ece3dd,#332824);--panel:light-dark(#faf4f0,#201916);--choc:#3b1c10;--choc2:#5a2c1b;--milk:#fff6ef;--acc:light-dark(#d9380a,#ff6a3d);--accbg:#d9380a;--ok:light-dark(#0b7a44,#58d695);--warn:light-dark(#9a5300,#ffb547);--hi:light-dark(#fff0e8,#2c1b13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{letter-spacing:-.015em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--choc);color:var(--milk);position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff14}
+.tb{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding-block:10px}
+.logo{font-weight:800;font-size:26px;text-decoration:none;letter-spacing:-.03em}
+.logo span{color:#ff7a4d}
+.sbox{flex:1 1 280px;display:flex;background:#fff;border-radius:12px;position:relative}
+.sbox input{border-radius:12px 0 0 12px}.sbox>button{border-radius:0 12px 12px 0}
+.sbox:focus-within{box-shadow:0 0 0 3px #ff7a4d}
+.sbox input{flex:1;border:0;font:inherit;font-size:16px;padding:10px 14px;color:#1e1613;background:#fff;min-height:46px;outline:none}
+.sbox>button{border:0;background:var(--accbg);color:#fff;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:8px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+nav a:hover,nav a[aria-current=page]{background:var(--choc2)}
+#cc{background:var(--accbg);color:#fff;border-radius:99px;padding:0 8px;font-size:14px;min-width:24px;text-align:center}
+.hero{background:var(--choc);color:var(--milk);padding-block:clamp(22px,4vw,44px) clamp(26px,4vw,48px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800}
+.hero p{margin:0;color:#ead8cd;max-width:58ch;font-size:17px}
+.stats{display:flex;gap:14px 34px;flex-wrap:wrap;margin-top:22px}
+.stats b{display:block;font-size:30px;color:#fff;line-height:1.1}
+.stats span{color:#d9c0b3;font-size:14px}
+.trio{position:relative;height:230px}
+.trio svg{position:absolute;width:190px;height:190px}
+.trio svg:nth-child(1){left:0;top:30px;transform:rotate(-8deg)}
+.trio svg:nth-child(2){left:26%;top:0;width:230px;height:230px}
+.trio svg:nth-child(3){right:0;top:50px;transform:rotate(7deg)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.trio{display:none}}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px;padding-block:18px 4px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:8px 6px 10px;text-align:center;font-size:13px;font-weight:600;line-height:1.2;background:var(--bg)}
+.cat svg{width:56px;height:56px}
+.cat:hover{background:var(--panel)}
+.cat[aria-current=true]{border-color:var(--acc);background:var(--hi);box-shadow:inset 0 0 0 1px var(--acc)}
+.cat small{color:var(--mut);font-weight:400}
+.home{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;padding-block:18px 40px}
+@media(max-width:860px){.home{grid-template-columns:1fr;gap:12px}}
+aside.f h3{font-size:14px;margin:18px 0 8px;color:var(--mut);font-weight:700}
+aside.f h3:first-of-type{margin-top:0}
+details.fd>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(min-width:861px){details.fd>summary{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--choc);color:#fff;border-color:var(--choc)}
+.ck{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--accbg);margin:0}
+.ck small{color:var(--mut);margin-left:auto}
+.pr{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar label{display:flex;gap:8px;align-items:center}
+select,input.t{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input.t{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.pic{display:block;background:var(--panel);padding:8px 34px}
+.pic svg,.bigpic svg,.mini svg{width:100%;height:auto;display:block}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.cb h3{font-size:17px;margin:0;line-height:1.25}.cb h3 a{text-decoration:none}
+.kick{font-size:13px;color:var(--mut)}
+.from{margin:6px 0 0}.from b{font-size:25px;color:var(--acc)}
+.mut{color:var(--mut);font-size:14px}
+.tag{position:absolute;top:10px;left:10px;background:var(--accbg);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 8px}
+.row{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accbg);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;min-height:44px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{width:100%;font-size:18px;min-height:54px}
+.lnk{all:unset;cursor:pointer;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #ff7a4d;outline-offset:2px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:16px}
+.back{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;color:var(--mut);font-weight:600;margin-top:12px}
+.phead{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:30px;align-items:center;padding-block:8px 26px}
+.bigpic{background:var(--panel);border-radius:20px;padding:22px}
+.phead h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:4px 0 10px}
+.best{border:2px solid var(--acc);border-radius:16px;padding:16px 18px;display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:16px}
+.best .p{font-size:36px;font-weight:800;color:var(--acc);line-height:1}
+@media(max-width:700px){.phead{grid-template-columns:1fr}.bigpic{max-width:220px}}
+h2{font-size:26px;margin:0 0 12px}
+.ofil{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 14px;background:var(--panel);border-radius:14px;margin-bottom:10px}
+.ofil label{display:flex;gap:8px;align-items:center}
+.ofil .chips{flex-basis:100%}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);white-space:nowrap;font-weight:700}
+th button{all:unset;cursor:pointer;padding:6px 0;display:inline-flex;gap:4px;align-items:center}
+th button:focus-visible{outline:2px solid #ff7a4d}
+th[aria-sort] button{color:var(--ink)}
+.n{text-align:right;white-space:nowrap}
+tr.top td{background:var(--hi)}
+.badge{display:inline-block;background:var(--accbg);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.rs{display:inline-block;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:700;border-radius:6px;padding:0 6px}
+.old{text-decoration:line-through;color:var(--mut);font-size:13px;margin-left:6px}
+.s0{color:var(--mut)}.s1{color:var(--warn)}.s2{color:var(--ok)}
+.pg{padding-block:16px 48px}
+.cartg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media(max-width:920px){.cartg{grid-template-columns:1fr}}
+.shopbox{border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.shopbox>header{background:var(--panel);padding:12px 16px;display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+.cl{display:grid;grid-template-columns:64px minmax(0,1fr) auto 110px 44px;gap:8px 12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.mini{background:var(--panel);border-radius:10px;padding:4px}
+.lt{text-align:right;font-weight:800}
+@media(max-width:560px){.cl{grid-template-columns:56px minmax(0,1fr) 44px}.cl .mini{grid-row:span 2}.cl .qty{grid-column:2;justify-self:start}.cl .lt{grid-column:2/4;grid-row:2;justify-self:end}.cl .x{grid-column:3;grid-row:1}}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px}
+.qty button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;font-size:20px}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--mut);border-radius:10px}
+.x:hover{background:var(--panel)}
+.lock{font-size:13px;margin-top:4px}.lock.ok{color:var(--ok)}.lock.exp{color:var(--warn)}
+.alt{font-size:13px;margin-top:2px}
+.sum{position:sticky;top:90px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+.sum h2{font-size:20px}
+.sum dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:0 0 14px}
+.sum dd{margin:0;text-align:right;font-weight:600}
+.sum .tot{font-size:26px;font-weight:800}
+.save{color:var(--ok);font-weight:700;font-size:14px;margin:0 0 12px}
+.demo{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+form fieldset{border:0;padding:0;margin:0 0 22px}
+form legend{font-weight:800;font-size:20px;margin-bottom:10px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg .w{grid-column:1/-1}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}
+.fg label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.pay{display:grid;gap:8px}
+.pay label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.pay label:has(input:checked){border-color:var(--acc);background:var(--hi)}
+.pay input{width:20px;height:20px;accent-color:var(--accbg);margin:2px 0 0}
+.pay small{display:block;color:var(--mut)}
+.err{color:var(--warn);font-weight:700;min-height:1.5em}
+.okband{background:var(--choc);color:var(--milk);padding-block:30px}
+.okband h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px}
+.okband p{margin:0;color:#ead8cd}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.flow span{background:#ffffff1a;border-radius:10px;padding:8px 12px;font-weight:700}
+.flow i{font-style:normal;color:#ff9a75}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:24px}
+.sub{border:1px solid var(--line);border-radius:16px;padding:16px}
+.sub h3{margin:0;font-size:20px}
+ol.steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+ol.steps li{display:flex;gap:10px;align-items:center;color:var(--mut)}
+ol.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+ol.steps li.d{color:var(--ink);font-weight:600}
+ol.steps li.d::before{background:var(--ok);border-color:var(--ok)}
+.sub ul{padding-left:18px;margin:8px 0}
+pre{background:var(--panel);padding:12px;border-radius:10px;font-size:13px;overflow-x:auto;margin:8px 0 0}
+details.api summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--acc)}
+.olist{display:grid;gap:10px}
+.oi{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none}
+.oi:hover{background:var(--panel)}
+footer{background:var(--choc);color:#e3cbbf;padding-block:26px;font-size:14px}
+footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer b{color:#fff}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0005;padding:6px;z-index:40;max-height:70vh;overflow:auto}
+.sg{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;border-radius:10px;padding:8px 10px;min-height:44px;align-items:center;cursor:pointer}
+.sg[aria-selected=true],.sg:hover{background:var(--panel)}
+.sg small{color:var(--mut);white-space:nowrap;flex:none}
+.sg>span{min-width:0}
+.sgp{display:flex;gap:10px;align-items:center}.sgi{flex:0 0 36px;width:36px;height:36px;background:var(--panel);border-radius:8px;padding:2px}.sgi svg{width:100%;height:100%}
+.sg-h{font-size:12px;color:var(--mut);padding:8px 10px 2px;font-weight:700}
+mark{background:color-mix(in srgb,var(--acc) 26%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.sinfo{font-size:15px;margin:0 0 14px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--panel)}
+.sinfo p{margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--choc);color:#fff;padding:10px 12px 10px 16px;border-radius:14px;display:none;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:30;box-shadow:0 10px 30px #0004}
+#toast.on{display:flex}
+#toast a{color:#ffb79c;font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack .n{text-align:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-
-<style>
-.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
-.brand{font:800 22px/1 var(--display);letter-spacing:-.02em;background:none;border:0;padding:6px 0}
-.brand span{color:var(--accent)}
-.search{flex:1 1 120px;display:flex;min-width:0}
-.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
-.cartbtn{position:relative;white-space:nowrap}
-.cartbtn b{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px;margin-left:6px;font-size:13px}
-.search{position:relative}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px;z-index:20;max-height:70vh;overflow:auto}
-@media (max-width:600px){.sugg{position:fixed;left:8px;right:8px}}
-.sg{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:10px;min-height:44px;align-items:center}
-.sg[aria-selected="true"],.sg:hover{background:var(--bg)}
-.sg small{color:var(--muted);white-space:nowrap}
-.sg-h{font-size:12px;color:var(--muted);padding:8px 10px 2px;font-weight:600}
-mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.sinfo{font-size:14px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--bg)}
-.sinfo p{margin:0}
-.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:auto}
-</style>
 <header class="top">
-  <div class="wrap">
-    <button class="brand" data-act="home" aria-label="Rafturi, înapoi la căutare">raf<span>turi</span></button>
-    <div class="search">
-      <label for="q" hidden>Caută produs</label>
-      <input id="q" type="search" placeholder="Caută: kinder, cafea, scutece, sub 10 lei" value="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search">
+  <div class="wrap tb">
+    <a class="logo" href="#">caută<span>.</span></a>
+    <form class="sbox" id="sform" role="search">
+      <input id="q" type="search" placeholder="Caută: kinder, cafea, scutece, sub 10 lei…" autocomplete="off" aria-label="Caută produse" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search">
       <div id="sugg" class="sugg" role="listbox" aria-label="Sugestii" hidden></div>
-    </div>
-    <button class="btn cartbtn" data-act="cart">Coș<b id="cart-count" class="num">0</b></button>
+      <button type="submit">Caută</button>
+    </form>
+    <nav>
+      <a href="#" data-nav="home">Produse</a>
+      <a href="#oferte" data-nav="oferte">Toate ofertele</a>
+      <a href="#comenzi" data-nav="comenzi">Comenzile mele</a>
+      <a href="#cos" data-nav="cos">Coș <span id="cc">0</span></a>
+    </nav>
   </div>
 </header>
-
-<style>
-main{padding:18px 0 56px}
-.cols{display:grid;gap:18px}
-@media (min-width:860px){.cols{grid-template-columns:320px minmax(0,1fr);align-items:start}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.panel-h h2{font-size:18px}
-select,.field input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
-.plist{display:flex;flex-direction:column;gap:6px;max-height:none}
-@media (max-width:859px){.plist{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.plist .prod{flex:0 0 220px;scroll-snap-align:start}}
-.prod{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.prod[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:var(--surface)}
-.prod strong{font-weight:600}
-.prod small{color:var(--muted)}
-.prod .from{font-weight:600;color:var(--ink)}
-</style>
-<main class="wrap">
-<section id="view-search">
-  <div class="cols">
-    <div class="panel">
-      <div class="panel-h">
-        <h2>Produse <span id="p-count" class="muted num"></span></h2>
-        <div>
-          <label for="p-sort" hidden>Ordonează produsele</label>
-          <select id="p-sort">
-            <option value="min">Preț minim</option>
-            <option value="rel">Relevanță</option>
-            <option value="name">Nume</option>
-            <option value="stores">Nr. magazine</option>
-          </select>
-        </div>
-      </div>
-      <div class="chips" id="cats" aria-label="Categorii"></div>
-      <div id="sinfo" class="sinfo" aria-live="polite" hidden></div>
-      <div id="plist" class="plist"></div>
-    </div>
-
-<style>
-.ohead h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
-.ohead p{margin:4px 0 0}
-.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:14px 0 10px;padding:12px;background:var(--bg);border-radius:10px}
-.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-.field input[type=number]{width:110px}
-.sortrow{display:flex;gap:6px}
-.check{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
-.check input{width:20px;height:20px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.offers{display:flex;flex-direction:column;gap:8px}
-.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}
-.offer.best{background:var(--best);border-color:var(--good)}
-.offer h3{font:600 16px/1.25 var(--body)}
-.offer .type{font-size:13px;color:var(--muted)}
-.price{font:800 22px/1 var(--display);text-align:right;white-space:nowrap}
-.perkg{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
-.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;border:1px solid currentColor}
-.pill.in{color:var(--good)}.pill.unk{color:var(--warn)}.pill.out{color:var(--bad)}.pill.top{color:var(--good);background:var(--surface)}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.acts a{color:var(--accent);font-size:14px}
-.note{font-size:13px;color:var(--muted);margin:12px 0 0}
-.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
-</style>
-    <div class="panel" id="offer-panel">
-      <div class="ohead">
-        <h1 id="o-title"></h1>
-        <p id="o-sub" class="muted"></p>
-      </div>
-      <div class="tools">
-        <div class="field">
-          <label for="o-sort">Ordonează după</label>
-          <div class="sortrow">
-            <select id="o-sort">
-              <option value="price">Preț</option>
-              <option value="total">Preț cu livrare</option>
-              <option value="perKg">Preț pe kg / bucată</option>
-              <option value="store">Magazin</option>
-              <option value="stock">Stoc</option>
-              <option value="type">Tip magazin</option>
-            </select>
-            <button class="btn" id="o-dir" data-act="dir" aria-label="Schimbă direcția">↑ crescător</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="f-max">Preț maxim (lei)</label>
-          <input id="f-max" type="number" min="0" step="0.1" inputmode="decimal" placeholder="fără limită">
-        </div>
-        <label class="check" for="f-stock"><input id="f-stock" type="checkbox"> Doar în stoc confirmat</label>
-      </div>
-      <div class="chips" id="store-chips" aria-label="Filtrează după magazin"></div>
-      <div class="offers" id="offers"></div>
-      <p class="note">Catalog de probă: prețuri citite de pe site-urile magazinelor și din comparatoare pe 18–19 dec. 2026. Se pot schimba oricând; „de la” înseamnă că prețul depinde de magazinul din zona ta. Costul livrării îl stabilește fiecare magazin; apare doar unde l-am văzut afișat.</p>
-    </div>
+<main id="main"></main>
+<footer>
+  <div class="wrap">
+    <div><b>caută.</b> prototip. Prețuri citite de pe site-urile magazinelor din România pe 18–19 dec. 2026; se pot schimba oricând, verifică la magazin înainte să cumperi. Magazinele nu sunt încă parteneri: comenzile se salvează doar în browserul tău.</div>
   </div>
-</section>
-
-<style>
-.narrow{max-width:720px;margin:0 auto}
-.narrow h1{font-size:26px;margin-bottom:12px}
-.group{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
-.group-h{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg);font-weight:600}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
-.line small{display:block;color:var(--muted)}
-.qty{display:flex;align-items:center;gap:6px}
-.qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
-.qty .rm{width:auto;padding:0 10px;color:var(--bad)}
-.total{display:flex;justify-content:space-between;align-items:baseline;font:800 22px/1.2 var(--display);margin:16px 0}
-.rowbtns{display:flex;gap:10px;flex-wrap:wrap}
-.form{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:14px 0}
-.form .field{font-size:14px}.form .field input{width:100%;min-height:44px}
-.form .wide{grid-column:1/-1}
-@media (max-width:520px){.form{grid-template-columns:1fr}}
-.banner{border-left:4px solid var(--warn);background:var(--surface);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px}
-.err{color:var(--bad);font-size:14px;min-height:20px}
-</style>
-<section id="view-cart" class="narrow" hidden>
-  <h1>Coșul tău</h1>
-  <div id="cart-body"></div>
-</section>
-
-<section id="view-checkout" class="narrow" hidden>
-  <h1>Finalizare comandă</h1>
-  <p class="banner">Prototip: comanda se salvează aici și se împarte pe magazine. Trimiterea automată către magazin și plata vor funcționa după ce magazinele devin parteneri. Nu se cer date de card.</p>
-  <div id="ck-summary"></div>
-  <form id="ck-form" novalidate>
-    <div class="form">
-      <div class="field"><label for="ck-name">Nume și prenume</label><input id="ck-name" autocomplete="name" required></div>
-      <div class="field"><label for="ck-phone">Telefon</label><input id="ck-phone" type="tel" autocomplete="tel" required></div>
-      <div class="field wide"><label for="ck-email">Email</label><input id="ck-email" type="email" autocomplete="email" required></div>
-      <div class="field wide"><label for="ck-addr">Adresă de livrare</label><input id="ck-addr" autocomplete="street-address" required></div>
-      <div class="field"><label for="ck-city">Localitate</label><input id="ck-city" autocomplete="address-level2" required></div>
-      <div class="field"><label for="ck-county">Județ</label><input id="ck-county" autocomplete="address-level1" required></div>
-    </div>
-    <p class="err" id="ck-err" role="alert"></p>
-    <div class="rowbtns">
-      <button type="button" class="btn" data-act="cart">Înapoi la coș</button>
-      <button type="submit" class="btn primary">Plasează comanda</button>
-    </div>
-  </form>
-</section>
-
-<section id="view-done" class="narrow" hidden>
-  <h1>Comandă înregistrată</h1>
-  <div id="done-body"></div>
-</section>
-</main>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=new Intl.NumberFormat('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const lei=n=>fmt.format(n)+' lei';
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const hm=t=>new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+const dt=t=>new Date(t).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const LOCK=30*60e3,K='cauta1.';
+const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+
+const CATS=[['dulciuri','Dulciuri','bueno43'],['alimente','Alimente','nutella400'],['copii','Copii și bebeluși','pampers4'],['electronice','Electronice','airpods4'],['cafea','Cafea','lavazzaoro']].map(([id,n,ic])=>({id,n,ic}));
+const C=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const STORES={
   auchan:{name:'Auchan',type:'Hipermarket online'},
   carrefour:{name:'Carrefour',type:'Hipermarket online'},
@@ -232,8 +247,9 @@ const STORES={
   emag:{name:'eMAG Marketplace',type:'Marketplace'},siaitalia:{name:'Sia Italia',type:'Magazin italian'},casaitalia:{name:'Alimentari Casa Italia',type:'Magazin italian'},ruditur:{name:'Ruditur',type:'Magazin online'},supermercato:{name:'Supermercato',type:'Magazin italian'},italianshops:{name:'Italian Shops',type:'Magazin italian'},capsuleria:{name:'Capsuleria',type:'Magazin online'},esell:{name:'eSell',type:'Magazin online'},spt:{name:'Supermarket pentru tine',type:'Supermarket online'},
   wpg:{name:'WPG',type:'Distribuitor'},aromecafea:{name:'Arome Cafea',type:'Magazin de cafea'},mycoffee:{name:'MyCoffee',type:'Magazin de cafea'}
 };
-// stock: in = confirmat pe site, unk = neafișat, out = stoc epuizat
-const PRODUCTS=[
+const SHOPS=Object.entries(STORES).map(([id,v])=>({id,n:v.name,t:v.type}));
+// stock: in = confirmat pe site, unk = neafișat, out = stoc epuizat; prețuri citite pe site-urile magazinelor, 18–19 dec. 2026
+const RAW=[
  {id:'bueno43',cat:'Dulciuri',name:'Kinder Bueno',pack:'43 g',g:43,offers:[
   {s:'bringo',p:3.55,from:1,stock:'unk',url:'https://www.bringo.ro/ro/stores/carrefour-market/batoane-13/products/123953-ro/125597'},
   {s:'foodstation',p:3.99,stock:'unk',url:'https://foodstation.ro/p/kinder-bueno-43g/'},
@@ -324,37 +340,117 @@ const PRODUCTS=[
   {s:'carrefour',p:129.69,stock:'in',url:'https://www.pricy.ro/ProductUrlId/cafea-boabe-lavazza-qualita-oro-1kg-0D56B4E898F9E4A7CBD5465209D994CD'},
   {s:'flanco',p:129.99,stock:'in',url:'https://www.pricy.ro/ProductUrlId/cafea-boabe-lavazza-qualita-oro-1kg-0D56B4E898F9E4A7CBD5465209D994CD'}]}
 ];
-const unit=(p,price)=>p.g?{v:price/p.g*1000,l:'/kg'}:p.pcs?{v:price/p.pcs,l:'/buc'}:null;
-const STOCK={in:['În stoc','in',0],unk:['Stoc neconfirmat','unk',1],out:['Stoc epuizat','out',2]};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lei=n=>n.toFixed(2).replace('.',',')+' lei';
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const when=t=>new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const prod=id=>PRODUCTS.find(p=>p.id===id);
-const minPrice=p=>Math.min(...p.offers.map(o=>o.p));
+const META={
+ bueno43:['dulciuri','Kinder','Napolitană cu cremă de lapte și alune','bar','#e2342b','#6b3a1f'],
+ surprise20:['dulciuri','Kinder','Ou de ciocolată cu jucărie','egg','#f7f4ef','#ff7a1a'],
+ joy20:['dulciuri','Kinder','Ou cu cremă, napolitane și jucărie','egg','#f7f4ef','#e2342b'],
+ choc100:['dulciuri','Kinder','Batoane de ciocolată cu lapte','box','#f4f1ec','#e2342b'],
+ country:['dulciuri','Kinder','Baton de ciocolată cu cereale','bar','#e9d8a6','#6b3a1f'],
+ bueno215:['dulciuri','Kinder','Pachet de 5 batoane Bueno','bar','#e2342b','#6b3a1f'],
+ pingui4:['dulciuri','Kinder','Prăjitură cu lapte și ciocolată, se ține la rece','bar','#1f2a44','#f4f1ec'],
+ pingui1:['dulciuri','Kinder','Prăjitură cu lapte și ciocolată, se ține la rece','bar','#1f2a44','#f4f1ec'],
+ buenowhite:['dulciuri','Kinder','Napolitană cu ciocolată albă și alune','bar','#f4f1ec','#e2342b'],
+ choc50:['dulciuri','Kinder','Batoane de ciocolată cu lapte','box','#f4f1ec','#e2342b'],
+ choc300:['dulciuri','Kinder','Batoane de ciocolată cu lapte, pachet mare','box','#f4f1ec','#e2342b'],
+ maxi100:['dulciuri','Kinder','Ou mare de ciocolată cu surpriză','egg','#f7f4ef','#2f6fd6'],
+ hippo:['dulciuri','Kinder','Napolitană cu cremă de alune','bar','#6ec6ff','#6b3a1f'],
+ maxi21:['dulciuri','Kinder','Baton mare de ciocolată cu lapte','bar','#f4f1ec','#e2342b'],
+ panecioc:['dulciuri','Kinder','Prăjitură pufoasă cu fulgi de ciocolată, pentru micul dejun','box','#e2342b','#f4d9a6'],
+ brioss:['dulciuri','Kinder','Prăjitură pufoasă cu cremă de lapte','box','#f4f1ec','#2f6fd6'],
+ delice39:['dulciuri','Kinder','Prăjitură cu cacao și cremă de lapte','bar','#6b3a1f','#f4f1ec'],
+ delice10:['dulciuri','Kinder','Prăjitură cu cacao și cremă de lapte, pachet','box','#6b3a1f','#f4f1ec'],
+ cards:['dulciuri','Kinder','Napolitane subțiri cu cacao și lapte','box','#f4f1ec','#6b3a1f'],
+ schokobons:['dulciuri','Kinder','Bomboane de ciocolată cu lapte și alune','box','#f4f1ec','#e2342b'],
+ nutella400:['alimente','Nutella','Cremă tartinabilă de alune cu cacao','jar','#5a3a22','#f4f1ec'],
+ pampers4:['copii','Pampers','Scutece pentru 9–14 kg','box','#2ec4b6','#f4f1ec'],
+ airpods4:['electronice','Apple','Căști wireless cu carcasă USB-C','earbuds','#f2f2f2','#c9ccd2'],
+ lavazzaoro:['cafea','Lavazza','Cafea boabe, 100% Arabica','pouch','#d4a62a','#1d3557']
+};
+const PRODUCTS=RAW.map(r=>{const m=META[r.id];return {id:r.id,cat:m[0],br:m[1],n:r.name+', '+r.pack,d:m[2],sh:m[3],c:[m[4],m[5]],g:r.g}});
+const P=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+const SH=Object.fromEntries(SHOPS.map(s=>[s.id,s]));
+const OFFERS=RAW.flatMap(r=>r.offers.map(o=>({id:r.id+'.'+o.s,p:r.id,s:o.s,price:o.p,old:null,cond:'nou',st:o.stock,stock:o.stock==='out'?0:60,ship:o.ship??null,url:o.url,from:!!o.from})));
+const OF=Object.fromEntries(OFFERS.map(o=>[o.id,o]));
 
-let S={view:'search',q:'',cat:'',pid:'bueno43',psort:'min',sort:'price',dir:1,max:'',onlyStock:false,off:[],cart:[],order:null,form:{}};
+const shipFor=o=>o.ship||0;
+const shipTxt=o=>o.ship!=null?(o.ship?'+'+lei(o.ship):'gratuită'):'stabilită de magazin';
+const tot=o=>o.price+shipFor(o);
+const arrive=d=>{if(d===0)return 'azi';if(d===1)return 'mâine';const t=new Date();t.setDate(t.getDate()+d);return t.toLocaleDateString('ro-RO',{weekday:'short',day:'numeric',month:'short'})};
+const stockTxt=o=>o.stock<=0?['s0','Stoc epuizat']:o.st==='in'?['s2','În stoc']:['s1','Stoc neconfirmat'];
+const condH=o=>o.cond==='resigilat'?' <span class="rs">resigilat</span>':'';
 
-function load(){try{const c=JSON.parse(localStorage.getItem('rafturi.cart')||'[]');if(Array.isArray(c))S.cart=c.filter(i=>prod(i.pid)&&STORES[i.s])}catch(e){}}
-function save(){try{localStorage.setItem('rafturi.cart',JSON.stringify(S.cart))}catch(e){}}
+const SHAPES={
+ phone:(m,b)=>`<rect x="38" y="10" width="44" height="92" rx="9" fill="${m}"/><rect x="42" y="16" width="36" height="80" rx="5" fill="${b}"/><path d="M42 62l36-28v20l-36 28z" fill="#fff" opacity=".2"/><rect x="54" y="19" width="12" height="3" rx="1.5" fill="${m}"/>`,
+ tablet:(m,b)=>`<rect x="18" y="16" width="84" height="88" rx="9" fill="${m}"/><rect x="24" y="22" width="72" height="76" rx="4" fill="${b}"/><path d="M24 74l72-42v18l-72 42z" fill="#fff" opacity=".16"/>`,
+ laptop:(m,b)=>`<rect x="22" y="22" width="76" height="54" rx="5" fill="${m}"/><rect x="27" y="27" width="66" height="44" rx="2" fill="${b}"/><path d="M27 62l50-35h16L27 71z" fill="#fff" opacity=".14"/><path d="M8 78h104l-8 12H16z" fill="${m}"/><path d="M8 78h104v3H8z" fill="#fff" opacity=".3"/><rect x="50" y="78" width="20" height="3" fill="#000" opacity=".2"/>`,
+ tv:(m,b)=>`<rect x="8" y="20" width="104" height="64" rx="4" fill="${m}"/><rect x="12" y="24" width="96" height="56" rx="2" fill="${b}"/><path d="M12 72l62-48h20L28 80H12z" fill="#fff" opacity=".13"/><path d="M50 84h20l6 13H44z" fill="${m}"/><rect x="34" y="96" width="52" height="5" rx="2.5" fill="${m}"/>`,
+ mouse:(m,b)=>`<rect x="36" y="16" width="48" height="88" rx="24" fill="${m}"/><path d="M60 16v30M36 46h48" stroke="${b}" stroke-width="2"/><rect x="56" y="26" width="8" height="14" rx="4" fill="${b}"/><rect x="42" y="56" width="8" height="40" rx="4" fill="#fff" opacity=".15"/>`,
+ headphones:(m,b)=>`<path d="M24 70V56a36 36 0 0 1 72 0v14" fill="none" stroke="${m}" stroke-width="8" stroke-linecap="round"/><rect x="14" y="58" width="24" height="40" rx="11" fill="${m}"/><rect x="82" y="58" width="24" height="40" rx="11" fill="${m}"/><rect x="21" y="65" width="10" height="26" rx="5" fill="${b}"/><rect x="89" y="65" width="10" height="26" rx="5" fill="${b}"/>`,
+ speaker:(m,b)=>`<rect x="14" y="36" width="92" height="48" rx="24" fill="${m}"/><circle cx="40" cy="60" r="14" fill="${b}"/><circle cx="80" cy="60" r="14" fill="${b}"/><rect x="26" y="40" width="68" height="6" rx="3" fill="#fff" opacity=".25"/>`,
+ earbuds:(m,b)=>`<rect x="28" y="52" width="64" height="50" rx="22" fill="${m}" stroke="#000" stroke-opacity=".12"/><path d="M28 72h64" stroke="#000" stroke-opacity=".15" stroke-width="2"/><path d="M40 18a11 11 0 0 1 11 11v30h-8V40a11 11 0 0 1-3-22z" fill="${m}" stroke="#000" stroke-opacity=".15"/><path d="M80 18a11 11 0 0 0-11 11v30h8V40a11 11 0 0 0 3-22z" fill="${m}" stroke="#000" stroke-opacity=".15"/><circle cx="60" cy="86" r="3" fill="${b}"/>`,
+ appliance:(m,b)=>`<rect x="26" y="22" width="68" height="80" rx="12" fill="${m}"/><rect x="36" y="32" width="48" height="30" rx="6" fill="${b}"/><circle cx="60" cy="82" r="9" fill="${b}"/><rect x="32" y="26" width="6" height="70" rx="3" fill="#fff" opacity=".18"/>`,
+ stick:(m,b)=>`<rect x="55" y="6" width="10" height="72" rx="5" fill="${m}" stroke="#000" stroke-opacity=".12"/><rect x="47" y="18" width="26" height="30" rx="9" fill="${b}"/><path d="M40 78h40l6 20H34z" fill="${m}" stroke="#000" stroke-opacity=".12"/>`,
+ washer:(m,b)=>`<rect x="24" y="12" width="72" height="92" rx="6" fill="${m}" stroke="#000" stroke-opacity=".14"/><rect x="24" y="12" width="72" height="17" rx="6" fill="${b}"/><circle cx="84" cy="20" r="4" fill="${m}"/><circle cx="60" cy="66" r="26" fill="${b}"/><circle cx="60" cy="66" r="18" fill="#9cc7e6"/><path d="M47 60a14 14 0 0 1 14-10" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`,
+ fridge:(m,b)=>`<rect x="30" y="6" width="60" height="102" rx="6" fill="${m}"/><path d="M30 44h60" stroke="${b}" stroke-width="2.5"/><rect x="80" y="16" width="4" height="18" rx="2" fill="${b}"/><rect x="80" y="52" width="4" height="28" rx="2" fill="${b}"/><rect x="35" y="10" width="6" height="94" fill="#fff" opacity=".3"/>`,
+ robot:(m,b)=>`<ellipse cx="60" cy="68" rx="46" ry="22" fill="${b}"/><ellipse cx="60" cy="61" rx="46" ry="22" fill="${m}" stroke="#000" stroke-opacity=".12"/><ellipse cx="60" cy="54" rx="13" ry="6" fill="${b}"/><circle cx="84" cy="62" r="3" fill="#3ddc84"/>`,
+ box:(m,b)=>`<path d="M24 34l16-12h58l-16 12z" fill="${b}" stroke="#000" stroke-opacity=".14"/><path d="M82 34l16-12v64l-16 12z" fill="${m}"/><path d="M82 34l16-12v64l-16 12z" fill="#000" opacity=".18"/><rect x="24" y="34" width="58" height="64" rx="2" fill="${m}" stroke="#000" stroke-opacity=".14"/><rect x="24" y="58" width="58" height="17" fill="${b}"/><rect x="28" y="38" width="6" height="56" fill="#fff" opacity=".25"/>`,
+ chair:(m,b)=>`<rect x="36" y="8" width="48" height="48" rx="13" fill="${m}"/><rect x="42" y="14" width="36" height="36" rx="9" fill="#fff" opacity=".1"/><rect x="28" y="58" width="64" height="14" rx="7" fill="${m}"/><rect x="57" y="72" width="6" height="16" fill="${b}"/><path d="M32 100l28-12 28 12" stroke="${b}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ pan:(m,b)=>`<ellipse cx="50" cy="66" rx="40" ry="22" fill="${m}"/><ellipse cx="50" cy="61" rx="33" ry="16" fill="${b}" opacity=".9"/><ellipse cx="40" cy="57" rx="12" ry="5" fill="#fff" opacity=".2"/><rect x="86" y="55" width="30" height="9" rx="4.5" fill="${m}" transform="rotate(-14 86 60)"/>`,
+ bulb:(m,b)=>`<circle cx="60" cy="46" r="31" fill="${m}"/><ellipse cx="49" cy="35" rx="8" ry="13" fill="#fff" opacity=".5"/><rect x="46" y="74" width="28" height="24" rx="3" fill="${b}"/><path d="M46 82h28M46 90h28" stroke="#000" stroke-opacity=".2" stroke-width="2"/><path d="M53 98h14l-3 7h-8z" fill="#555"/>`,
+ hose:(m,b)=>`<circle cx="52" cy="58" r="34" fill="none" stroke="${m}" stroke-width="9"/><circle cx="52" cy="58" r="20" fill="none" stroke="${m}" stroke-width="9"/><path d="M84 66l14 10 8-6-6 18-10-6z" fill="${b}"/>`,
+ shoe:(m,b)=>`<path d="M8 80c0-12 6-24 16-30l14-6c8 10 22 14 36 14 16 0 32 6 38 22v6H8z" fill="${m}" stroke="#000" stroke-opacity=".15"/><path d="M8 86h104v7c0 3-2 5-5 5H13c-3 0-5-2-5-5z" fill="${b}"/><path d="M40 52l8 10M50 50l8 10M61 52l6 8" stroke="${b}" stroke-width="3" stroke-linecap="round"/>`,
+ pants:(m,b)=>`<path d="M32 12h56l8 96H70l-10-60-10 60H24z" fill="${m}"/><path d="M32 12h56v10H32z" fill="${b}"/><path d="M60 22v24M38 30q8 6 16 0" stroke="${b}" stroke-width="2" fill="none"/>`,
+ shirt:(m,b)=>`<path d="M40 14l-28 16 10 24 12-6v58h52V48l12 6 10-24-28-16c-4 8-10 12-20 12s-16-4-20-12z" fill="${m}"/><path d="M60 26v80" stroke="${b}" stroke-width="3"/><path d="M34 60h18M68 60h18" stroke="${b}" stroke-width="3"/>`,
+ bag:(m,b)=>`<path d="M42 30a18 18 0 0 1 36 0" fill="none" stroke="${b}" stroke-width="6"/><rect x="26" y="26" width="68" height="80" rx="18" fill="${m}"/><rect x="36" y="64" width="48" height="30" rx="8" fill="${b}"/><path d="M36 50h48" stroke="${b}" stroke-width="3"/>`,
+ bike:(m,b)=>`<circle cx="28" cy="78" r="20" fill="none" stroke="${b}" stroke-width="6"/><circle cx="92" cy="78" r="20" fill="none" stroke="${b}" stroke-width="6"/><path d="M28 78l20-34h34l10 34M48 44l14 34 20-34M42 36h14M82 44l-4-12h10" fill="none" stroke="${m}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`,
+ dumbbell:(m,b)=>`<rect x="28" y="56" width="64" height="8" fill="${b}"/><rect x="12" y="36" width="15" height="48" rx="4" fill="${m}"/><rect x="27" y="43" width="10" height="34" rx="3" fill="${m}"/><rect x="93" y="36" width="15" height="48" rx="4" fill="${m}"/><rect x="83" y="43" width="10" height="34" rx="3" fill="${m}"/>`,
+ watch:(m,b)=>`<rect x="44" y="4" width="32" height="112" rx="10" fill="${b}"/><circle cx="60" cy="60" r="29" fill="${m}"/><circle cx="60" cy="60" r="22" fill="#111"/><path d="M60 60V46M60 60l9 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M48 52a14 14 0 0 1 8-8" stroke="#4fd1a5" stroke-width="3" fill="none"/>`,
+ mat:(m,b)=>`<rect x="12" y="48" width="96" height="34" rx="17" fill="${m}"/><circle cx="29" cy="65" r="17" fill="${b}"/><circle cx="29" cy="65" r="8" fill="${m}"/><path d="M40 52h62" stroke="#fff" stroke-opacity=".25" stroke-width="4"/>`,
+ brick:(m,b)=>`<rect x="14" y="46" width="92" height="50" rx="4" fill="${m}"/>${[20,42,64,86].map(x=>`<rect x="${x}" y="34" width="14" height="14" rx="3" fill="${m}"/><rect x="${x}" y="34" width="14" height="4" rx="2" fill="#fff" opacity=".3"/>`).join('')}<rect x="14" y="80" width="92" height="16" rx="4" fill="${b}"/>`,
+ car:(m,b)=>`<rect x="12" y="54" width="96" height="26" rx="9" fill="${m}"/><path d="M32 54l12-20h32l14 20z" fill="${m}"/><path d="M42 52l6-13h10v13zM64 52V39h10l9 13z" fill="#bfe3ff"/><circle cx="34" cy="82" r="13" fill="${b}"/><circle cx="86" cy="82" r="13" fill="${b}"/><circle cx="34" cy="82" r="5" fill="#ccc"/><circle cx="86" cy="82" r="5" fill="#ccc"/>`,
+ pouch:(m,b)=>`<path d="M34 18h52l8 88H26z" fill="${m}"/><path d="M34 18h52v9H34z" fill="${b}"/><rect x="36" y="50" width="48" height="32" rx="4" fill="${b}"/><path d="M40 28l-6 74" stroke="#fff" stroke-opacity=".25" stroke-width="5"/>`,
+ bottle:(m,b)=>`<rect x="50" y="6" width="20" height="14" rx="3" fill="${b}"/><path d="M50 20h20v10c10 6 14 14 14 24v48c0 4-3 6-6 6H42c-3 0-6-2-6-6V54c0-10 4-18 14-24z" fill="${m}"/><rect x="36" y="60" width="48" height="26" fill="${b}"/><rect x="42" y="38" width="6" height="64" fill="#fff" opacity=".28"/>`,
+ jar:(m,b)=>`<rect x="32" y="16" width="56" height="16" rx="4" fill="${b}"/><rect x="28" y="30" width="64" height="76" rx="12" fill="${m}" stroke="#000" stroke-opacity=".12"/><rect x="28" y="54" width="64" height="30" fill="${b}"/><rect x="34" y="36" width="6" height="64" fill="#fff" opacity=".25"/>`,
+ bar:(m,b)=>`<g transform="rotate(-14 60 60)"><rect x="8" y="42" width="104" height="36" rx="7" fill="${m}" stroke="#000" stroke-opacity=".14"/><rect x="38" y="42" width="44" height="36" fill="${b}"/><path d="M8 50h104" stroke="#fff" stroke-opacity=".35" stroke-width="5"/><circle cx="51" cy="62" r="6" fill="${m}"/><circle cx="69" cy="62" r="6" fill="${m}"/></g>`,
+ egg:(m,b)=>`<ellipse cx="60" cy="58" rx="31" ry="41" fill="${m}" stroke="#000" stroke-opacity=".14"/><path d="M29.5 62q30.5 15 61 0v9q-30.5 15-61 0z" fill="${b}"/><ellipse cx="47" cy="38" rx="7" ry="13" fill="#fff" opacity=".5"/>`,
+ drill:(m,b)=>`<path d="M18 32h58c9 0 15 7 15 15s-6 15-15 15H48l-7 38H24l6-38H18z" fill="${m}"/><rect x="91" y="42" width="22" height="9" rx="2" fill="${b}"/><rect x="20" y="92" width="26" height="16" rx="3" fill="${b}"/><rect x="22" y="36" width="50" height="5" rx="2.5" fill="#fff" opacity=".25"/>`,
+ tire:(m,b)=>`<circle cx="60" cy="60" r="48" fill="${m}"/><circle cx="60" cy="60" r="41" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="7" stroke-dasharray="6 6"/><circle cx="60" cy="60" r="27" fill="${b}"/><circle cx="60" cy="60" r="9" fill="${m}"/>`,
+ cam:(m,b)=>`<rect x="18" y="38" width="84" height="46" rx="9" fill="${m}"/><circle cx="60" cy="61" r="17" fill="${b}"/><circle cx="60" cy="61" r="9" fill="#111"/><circle cx="56" cy="57" r="3" fill="#fff" opacity=".6"/><rect x="50" y="26" width="20" height="12" rx="3" fill="${m}"/>`,
+ printer:(m,b)=>`<rect x="34" y="12" width="52" height="26" fill="#fff" stroke="#000" stroke-opacity=".18"/><rect x="14" y="34" width="92" height="46" rx="8" fill="${m}" stroke="#000" stroke-opacity=".14"/><rect x="14" y="34" width="92" height="11" rx="5" fill="${b}"/><rect x="28" y="72" width="64" height="32" fill="#fff" stroke="#000" stroke-opacity=".18"/><path d="M36 82h40M36 90h30" stroke="#999" stroke-width="2"/><circle cx="94" cy="58" r="4" fill="#3ddc84"/>`,
+ dryer:(m,b)=>`<circle cx="44" cy="46" r="29" fill="${m}"/><circle cx="44" cy="46" r="15" fill="${b}"/><rect x="66" y="38" width="42" height="17" rx="7" fill="${m}"/><rect x="36" y="70" width="17" height="42" rx="8" fill="${b}"/>`
+};
+function art(p){
+  const f=SHAPES[p.sh]||SHAPES.box;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="42" ry="6" fill="#000" opacity=".13"/>${f(p.c[0],p.c[1])}</svg>`;
+}
 
-/* ---------- Motor de căutare: diacritice, greșeli de tastare, prefixe, cuvinte lipite, sinonime, filtre de preț ---------- */
-const STOP=new Set('e si sau cu de la din pentru pe in un o a al ale lui lei ron buc bucati g gr kg ml l x'.split(' '));
+const F0=()=>({cat:'',brands:[],min:'',max:'',shops:[],stock:false,cond:''});
+const S={view:'home',arg:'',q:'',f:F0(),sort:'pa',of:{stock:false,ship:0,rating:0,days:0,cond:'',shops:[]},os:{k:'total',d:1},form:{nume:'',tel:'',email:'',adresa:'',oras:'',judet:'',note:'',plata:'ramburs'}};
+let cart=load('cart',[]).filter(l=>OF[l.o]),orders=load('orders',[]);
+const saveCart=()=>{save('cart',cart);$('#cc').textContent=cart.reduce((a,l)=>a+l.qty,0)};
+
+/* ---------- Motor de căutare: nume scrise oricum, greșeli de tastare, prefixe, cuvinte lipite, sinonime, filtre de preț ---------- */
+const STOP=new Set('e si sau cu de la din pentru pe in un o a al ale lui lei ron buc bucati x'.split(' '));
+const CTAG={dulciuri:'dulciuri ciocolata desert',alimente:'alimente mancare',copii:'copii bebe bebelusi',electronice:'electronice gadget',cafea:'cafea'};
 const TAGS={bueno43:'ferrero napolitana baton ciocolata alune lapte',surprise20:'ferrero ou oua ciocolata jucarie surpriza',joy20:'ferrero ou oua jucarie crema surpriza',choc100:'ferrero ciocolata batoane lapte',country:'ferrero baton cereale ciocolata',bueno215:'ferrero napolitana batoane ciocolata alune pachet',pingui4:'ferrero prajitura biscuit lapte ciocolata',pingui1:'ferrero prajitura biscuit lapte ciocolata',buenowhite:'ferrero napolitana ciocolata alba alune',choc50:'ferrero ciocolata batoane lapte',choc300:'ferrero ciocolata batoane lapte pachet',maxi100:'ferrero ou oua mare ciocolata jucarie surpriza',hippo:'ferrero napolitana alune ciocolata',maxi21:'ferrero baton ciocolata lapte',nutella400:'ferrero crema tartinabila alune cacao ciocolata',pampers4:'scutece bebelusi bebe copii',airpods4:'apple casti wireless bluetooth',lavazzaoro:'cafea boabe espresso arabica',panecioc:'ferrero prajitura prajituri briosa briose paine pandispan ciocolata fulgi mic dejun merendina gustare',brioss:'ferrero prajitura prajituri briosa briose pandispan lapte mic dejun merendina gustare',delice39:'ferrero prajitura cacao lapte gustare',delice10:'ferrero prajitura prajituri cacao lapte pachet',cards:'ferrero napolitana biscuiti cacao lapte',schokobons:'ferrero bomboane praline ciocolata alune lapte'};
 const ALIAS={panecioc:'panecioc pan cioc pane cioc pan e ciok',schokobons:'schokobons choco bons',hippo:'happyhippo',buenowhite:'buenowhite',choc100:'kinderchocolate',choc50:'kinderchocolate',choc300:'kinderchocolate'};
-const cmp=s=>norm(s).replace(/[^a-z0-9]/g,'');
-// chei compacte de nume: cu și fără marcă, plus aliasuri (pentru „pane cioc”, „panecioc”, „kinderbueno”)
-const KEYS=Object.fromEntries(PRODUCTS.map(p=>{const w=norm(p.name).split(/\s+/);const k=new Set([cmp(p.name),cmp(w.slice(1).join(''))]);(ALIAS[p.id]||'').split(' ').forEach(a=>a&&k.add(cmp(a)));return [p.id,[...k].filter(x=>x.length>=4)]}));
 const stem=t=>{if(t.length<5||/\d/.test(t))return t;for(const s of ['urilor','urile','ilor','elor','ului','uri','ele','ile','lor','ul','le','a','e','i','u'])if(t.endsWith(s)&&t.length-s.length>=4)return t.slice(0,-s.length);return t};
 const toks=s=>norm(String(s)).replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2').split(/[^a-z0-9]+/).filter(Boolean);
-const DISP={};const IDX=PRODUCTS.map(p=>{const f={};const add=(s,w)=>toks(s).forEach(t=>{if(STOP.has(t))return;for(const x of new Set([t,stem(t)])){f[x]=Math.max(f[x]||0,w);DISP[x]=DISP[x]||t}});add(p.name,3);add(ALIAS[p.id]||'',2.5);add(TAGS[p.id]||'',2);add(p.cat,1.5);add(p.pack,1);p.offers.forEach(o=>add(STORES[o.s].name,.8));return {p,f}});
+const cmp=s=>norm(s).replace(/[^a-z0-9]/g,'');
+const DISP={};
+const IDX=PRODUCTS.map(p=>{const f={};const add=(s,w)=>toks(s).forEach(t=>{if(STOP.has(t))return;for(const x of new Set([t,stem(t)])){f[x]=Math.max(f[x]||0,w);DISP[x]=DISP[x]||t}});
+  add(p.n,3);add(p.br,3);add(ALIAS[p.id]||'',2.5);add(TAGS[p.id]||'',2);add(C[p.cat].n,.8);add(CTAG[p.cat]||'',.8);add(p.d,1);
+  OFFERS.filter(o=>o.p===p.id).forEach(o=>add(SH[o.s].n,.6));return {p,f}});
+// chei compacte: ferestre de 1–4 cuvinte din nume (ex. „galaxya56”, „airforce1”), plus aliasuri
+const KEYS=Object.fromEntries(PRODUCTS.map(p=>{const w=norm(p.n.split(',')[0]).split(/[^a-z0-9]+/).filter(Boolean),k=new Set([cmp(p.n.split(',')[0])]);
+  for(let i=0;i<w.length;i++)for(let j=i+2;j<=Math.min(w.length,i+4);j++)if(!STOP.has(w[i])&&!STOP.has(w[j-1]))k.add(w.slice(i,j).join(''));
+  (ALIAS[p.id]||'').split(' ').forEach(a=>a&&k.add(cmp(a)));return [p.id,[...k].filter(x=>x.length>=5&&/[a-z]/.test(x))]}));
 const DF={};IDX.forEach(({f})=>Object.keys(f).forEach(t=>DF[t]=(DF[t]||0)+1));
 const VOCAB=Object.keys(DF);
 const phon=t=>t.replace(/ph/g,'f').replace(/th/g,'t').replace(/ck/g,'k').replace(/c(?![ei])/g,'k').replace(/w/g,'v').replace(/y/g,'i').replace(/q/g,'k').replace(/(.)\1+/g,'$1');
 const PHON={};VOCAB.forEach(t=>{if(t.length>=3&&!/\d/.test(t))(PHON[phon(t)]??=[]).push(t)});
 const idf=t=>Math.log(1+PRODUCTS.length/DF[t]);
-function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i]}for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++){let lo=1e9;for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v;if(v<lo)lo=v}if(lo>max)return max+1}return d[m][n]}
+function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++){let lo=1e9;for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v;if(v<lo)lo=v}if(lo>max)return max+1}return d[m][n]}
 const maxEd=n=>n<4?0:n<7?1:2;
 const EXM=new Map();
 function expand(q){
@@ -388,14 +484,13 @@ function parseQ(raw){
 }
 let SC={k:null};
 function search(){
-  const key=S.q+'|'+S.cat+'|'+S.psort;if(SC.k===key)return SC.r;
+  if(SC.k===S.q)return SC.r;
   const {words,max,min,qc}=parseQ(S.q),qs=[],fix={};let missing=[];
-  // potrivire pe numele întreg al produsului, indiferent de spații: „pane cioc”, „panecioc”, „kinder pan e cioc”, cu 1–2 greșeli
   const PH={};
-  if(qc.length>=4)for(const p of PRODUCTS){let L=0,exact=false;for(const k of KEYS[p.id]){
-    if(qc===k||(k.length>=5&&qc.includes(k))){if(k.length>L){L=k.length;exact=exact||qc.endsWith(k)||qc.includes(k)}}
-    else if(qc.length>=5&&!DF[qc]&&k.startsWith(qc)&&qc.length>=k.length*.6)L=Math.max(L,qc.length);
-    else if(!DF[qc]&&k.length>=6&&dist(qc,k,maxEd(k.length)-(k.length<10?0:0))<=maxEd(k.length))L=Math.max(L,k.length-1);
+  if(qc.length>=5)for(const p of PRODUCTS){let L=0;for(const k of KEYS[p.id]){
+    if(qc===k||(k.length>=5&&qc.includes(k)))L=Math.max(L,k.length);
+    else if(!DF[qc]&&k.startsWith(qc)&&qc.length>=k.length*.6)L=Math.max(L,qc.length);
+    else if(!DF[qc]&&k.length>=7&&Math.abs(k.length-qc.length)<=2&&dist(qc,k,maxEd(k.length))<=maxEd(k.length))L=Math.max(L,k.length-1);
   }if(L)PH[p.id]=L}
   for(const w of words){
     const ex=expand(w);
@@ -409,11 +504,9 @@ function search(){
   for(const {p,f} of IDX){
     let sc=0,hit=0;const terms=[];
     for(const q of qs){let b=0,bt=null;for(const {t,s,z} of q.ex)if(f[t]&&!(z&&q.real)){const v=s*f[t]*idf(t)*(z&&t!==q.ex[0].t?.6:1);if(v>b){b=v;bt=t}}if(b){sc+=b;hit++;terms.push(bt)}}
-    const m=minPrice(p);
-    if((max!=null&&m>max)||(min!=null&&m<min))continue;
-    if(!PH[p.id]&&(qs.length?!hit:missing.length))continue;
     const ph=PH[p.id]||0;
-    if(ph){res.push({p,sc:sc+20+ph,cov:1,terms:[...new Set([...terms,...toks(p.name).filter(t=>!STOP.has(t))])],ph});continue}
+    if(ph){res.push({p,sc:sc+20+ph,cov:1,terms:[...new Set([...terms,...toks(p.n.split(',')[0]).filter(t=>!STOP.has(t))])],ph});continue}
+    if(qs.length?!hit:missing.length)continue;
     res.push({p,sc,cov:qs.length?hit/qs.length:1,terms,ph:0});
   }
   const anyPh=res.some(r=>r.ph);
@@ -421,187 +514,362 @@ function search(){
   const topCov=Math.max(0,...res.map(r=>r.cov)),full=res.filter(r=>r.cov===1),pool=full.length?full:res.filter(r=>r.cov===topCov),partial=!full.length&&res.length>0&&qs.length>1;
   if(partial){const hitW=new Set();pool.forEach(r=>qs.forEach(q=>{if(q.ex.some(({t,z})=>!(z&&q.real)&&r.terms.includes(t)))hitW.add(q.w)}));qs.forEach(q=>{if(!hitW.has(q.w)&&!missing.includes(q.w))missing.push(q.w);delete fix[q.w]})}
   pool.sort((a,b)=>b.ph-a.ph||b.cov-a.cov||b.sc-a.sc);
-  const counts={};pool.forEach(r=>counts[r.p.cat]=(counts[r.p.cat]||0)+1);
-  const k=S.psort,mp=minPrice;
-  const list=pool.filter(r=>!S.cat||r.p.cat===S.cat).sort((a,b)=>b.ph-a.ph||b.cov-a.cov||(k==='rel'?b.sc-a.sc:k==='name'?(a.p.name+a.p.pack).localeCompare(b.p.name+b.p.pack,'ro'):k==='stores'?b.p.offers.length-a.p.offers.length||mp(a.p)-mp(b.p):mp(a.p)-mp(b.p)));
-  const terms={};pool.forEach(r=>terms[r.p.id]=r.terms);
-  const top=pool[0];let corrected=anyPh&&top.ph&&!KEYS[top.p.id].some(k=>qc===k||(qc.includes(k)&&k.length>=qc.length*.6)||k.startsWith(qc))?top.p.name:'';
+  const top=pool[0];
+  let corrected=anyPh&&top.ph&&!KEYS[top.p.id].some(k=>qc===k||(qc.includes(k)&&k.length>=qc.length*.6)||k.startsWith(qc))?(()=>{const ws=pool.filter(r=>r.ph===top.ph).map(r=>r.p.n.split(',')[0].split(' '));const c=[];for(let i=0;i<ws[0].length&&ws.every(w=>norm(w[i]||'')===norm(ws[0][i]));i++)c.push(ws[0][i]);return c.length?c.join(' '):top.p.n.split(',')[0]})():'';
   if(!corrected)corrected=Object.keys(fix).length?words.filter(w=>fix[w]||!missing.includes(w)).map(w=>fix[w]??w).join(' '):'';
-  const r={list:list.map(x=>x.p),ranked:pool,terms,counts,total:pool.length,active:!!(words.length||max!=null||min!=null),missing,partial,corrected,max,min,weak:!anyPh&&(partial||missing.length>0)};
-  SC={k:key,r};return r;
+  const topSc=pool.length?pool[0].sc:0;pool.forEach(r=>r.strong=r.sc>=.6*topSc?1:0);
+  const M={};pool.forEach(r=>M[r.p.id]=r);
+  const r={M,ranked:pool,active:!!(words.length||max!=null||min!=null),hasWords:!!(words.length||qc.length>=5),missing,partial,corrected,max,min,weak:!anyPh&&(partial||missing.length>0)};
+  SC={k:S.q,r};return r;
 }
-function hl(text,terms){if(!terms||!terms.length)return esc(text);return String(text).split(/(\s+)/).map(w=>{const n=norm(w).replace(/[^a-z0-9]/g,'');return n&&terms.some(t=>n===t||stem(n)===t||(t.length>=3&&n.startsWith(t)))?'<mark>'+esc(w)+'</mark>':esc(w)}).join('')}
-const WEB=[['eMAG',q=>'https://www.emag.ro/search/'+encodeURIComponent(q).replace(/%20/g,'+')],['Carrefour',q=>'https://carrefour.ro/catalogsearch/result/?q='+encodeURIComponent(q)],['Auchan',q=>'https://www.auchan.ro/'+encodeURIComponent(q)+'?_q='+encodeURIComponent(q)+'&map=ft'],['Mega Image',q=>'https://www.mega-image.ro/search?q='+encodeURIComponent(q)],['Google Shopping',q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)]];
-const webHTML=lead=>{const q=S.q.trim();if(!q)return '';return `<p class="muted" style="margin:0">${lead} ${WEB.map(([n,u])=>`<a href="${esc(u(q))}" target="_blank" rel="noopener">${n} ↗</a>`).join(' · ')}</p>`};
+// 0 = nu se potrivește; altfel scor de relevanță (fraza exactă > toate cuvintele > parțial)
+function score(p){const R=search();if(!R.hasWords)return 1;const m=R.M[p.id];return m?1+m.ph*10+m.cov*5+m.sc/10:0}
+const qPriceOk=st=>{const R=search();return (R.max==null||st.min<=R.max)&&(R.min==null||st.min>=R.min)};
+function hl(text,id){const m=search().M[id];const terms=m&&m.terms;if(!terms||!terms.length)return esc(text);return String(text).split(/(\s+)/).map(w=>{const n=norm(w).replace(/[^a-z0-9]/g,'');return n&&terms.some(t=>n===t||stem(n)===t||(t.length>=3&&n.startsWith(t)))?'<mark>'+esc(w)+'</mark>':esc(w)}).join('')}
 const POP=['kinder bueno','kinder pan e cioc','nutella','cafea boabe','scutece','airpods','dulciuri sub 5 lei'];
-const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
-const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function addRecent(q){q=String(q).trim();if(q.length<2)return;const r=ls('rafturi.recent',[]).filter(x=>norm(x)!==norm(q));r.unshift(q);lset('rafturi.recent',r.slice(0,6))}
-function addWanted(q){if(!q)return;const w=ls('rafturi.wanted',[]);if(!w.some(x=>norm(x.q)===norm(q)))w.push({q,at:Date.now()});lset('rafturi.wanted',w)}
-const wantBtn=()=>{const q=S.q.trim();if(!q)return '';return ls('rafturi.wanted',[]).some(x=>norm(x.q)===norm(q))?`<span class="muted">Am notat cererea pentru „${esc(q)}”.</span>`:`<button class="linkbtn" data-act="want">Vreau să găsesc „${esc(q)}” aici</button>`};
-function infoHTML(R){
-  const o=[];
+const WEB=[['eMAG',q=>'https://www.emag.ro/search/'+encodeURIComponent(q).replace(/%20/g,'+')],['Carrefour',q=>'https://carrefour.ro/catalogsearch/result/?q='+encodeURIComponent(q)],['Auchan',q=>'https://www.auchan.ro/'+encodeURIComponent(q)+'?_q='+encodeURIComponent(q)+'&map=ft'],['Mega Image',q=>'https://www.mega-image.ro/search?q='+encodeURIComponent(q)],['Google Shopping',q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)]];
+const webHTML=lead=>{const q=S.q.trim();if(!q)return '';return `<p class="mut" style="margin:0">${lead} ${WEB.map(([n,u])=>`<a href="${esc(u(q))}" target="_blank" rel="noopener">${n} ↗</a>`).join(' · ')}</p>`};
+const lsg=(k,d)=>load(k,d);
+function addRecent(q){q=String(q).trim();if(q.length<2)return;const r=lsg('recent',[]).filter(x=>norm(x)!==norm(q));r.unshift(q);save('recent',r.slice(0,6))}
+function addWanted(q){if(!q)return;const w=lsg('wanted',[]);if(!w.some(x=>norm(x.q)===norm(q)))w.push({q,at:Date.now()});save('wanted',w)}
+const wantBtn=()=>{const q=S.q.trim();if(!q)return '';return lsg('wanted',[]).some(x=>norm(x.q)===norm(q))?`<span class="mut">Am notat cererea pentru „${esc(q)}”.</span>`:`<button class="lnk" data-a="want">Vreau să găsesc „${esc(q)}” aici</button>`};
+function infoHTML(n){
+  const R=search(),o=[];
   if(R.corrected)o.push(`<p>Rezultate pentru <b>${esc(R.corrected)}</b> · ai scris „${esc(S.q.trim())}”</p>`);
-  if(R.max!=null||R.min!=null)o.push(`<p class="muted">Filtru de preț din căutare: ${R.min!=null?'peste '+lei(R.min):''}${R.min!=null&&R.max!=null?' și ':''}${R.max!=null?'sub '+lei(R.max):''}</p>`);
-  if(R.missing.length&&R.list.length)o.push(`<p>Nu avem încă nimic pentru „${esc(R.missing.join(' '))}”, așa că îți arătăm cele mai apropiate produse. ${wantBtn()}</p>`);
-  if(R.weak&&R.list.length)o.push(webHTML('Caută exact „'+esc(S.q.trim())+'” direct în magazine:'));
-  if(R.partial)o.push('<p class="muted">Niciun produs nu se potrivește cu toate cuvintele; acestea se potrivesc parțial.</p>');
+  if(R.max!=null||R.min!=null)o.push(`<p class="mut">Filtru de preț din căutare: ${R.min!=null?'peste '+lei(R.min):''}${R.min!=null&&R.max!=null?' și ':''}${R.max!=null?'sub '+lei(R.max):''}</p>`);
+  if(R.missing.length&&n)o.push(`<p>Nu avem încă nimic pentru „${esc(R.missing.join(' '))}”, așa că îți arătăm cele mai apropiate produse. ${wantBtn()}</p>`);
+  if(R.weak&&n)o.push(webHTML('Caută exact „'+esc(S.q.trim())+'” direct în magazine:'));
+  if(R.partial&&n)o.push('<p class="mut">Niciun produs nu se potrivește cu toate cuvintele; acestea se potrivesc parțial.</p>');
   return o.join('');
-}
-function emptyHTML(R){
-  return `<div class="empty"><p style="margin:0 0 8px">Nu am găsit „${esc(S.q.trim())}”${S.cat?' în '+esc(S.cat):''}.</p>${S.cat&&R.total?`<p><button class="linkbtn" data-act="cat" data-c="">Arată ${R.total} rezultate din toate categoriile</button></p>`:''}<p style="margin:0 0 10px">Catalogul de probă are deocamdată ${PRODUCTS.length} produse. ${wantBtn()}</p><div style="margin:0 0 12px">${webHTML('Caută direct în magazine:')}</div><div class="chips" style="justify-content:center;margin:0">${POP.map(x=>`<button class="chip" data-act="q" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
 }
 let SG=[],sgi=-1;
 function renderSugg(){
-  const box=$('sugg'),inp=$('q');
-  if(document.activeElement!==inp||S.view!=='search'){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  const box=$('#sugg'),inp=$('#q');
+  if(document.activeElement!==inp){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
   const q=S.q.trim();SG=[];
-  if(!q){ls('rafturi.recent',[]).forEach(x=>SG.push({k:'q',q:x,h:'Căutări recente'}));POP.forEach(x=>SG.push({k:'q',q:x,h:'Căutări populare'}))}
-  else{const R=search();if(R.corrected)SG.push({k:'q',q:R.corrected,h:'Ai vrut să scrii'});R.ranked.slice(0,6).forEach(r=>SG.push({k:'p',id:r.p.id,terms:r.terms,h:R.weak?'Nu avem exact asta · produse apropiate':'Produse'}))}
+  if(!q){lsg('recent',[]).forEach(x=>SG.push({k:'q',q:x,h:'Căutări recente'}));POP.forEach(x=>SG.push({k:'q',q:x,h:'Căutări populare'}))}
+  else{const R=search();if(R.corrected)SG.push({k:'q',q:R.corrected,h:'Ai vrut să scrii'});
+    R.ranked.map(r=>({r,st:stats(r.p)})).filter(x=>x.st&&qPriceOk(x.st)).slice(0,6).forEach(({r,st})=>SG.push({k:'p',id:r.p.id,min:st.min,h:R.weak?'Nu avem exact asta · produse apropiate':'Produse'}))}
   sgi=-1;inp.removeAttribute('aria-activedescendant');
   if(!SG.length){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
   let last='';
   box.innerHTML=SG.map((s,i)=>{const head=s.h!==last?`<div class="sg-h">${s.h}</div>`:'';last=s.h;
     if(s.k==='q')return head+`<button type="button" class="sg" id="sg-${i}" role="option" aria-selected="false" data-i="${i}"><span>${esc(s.q)}</span><small>caută</small></button>`;
-    const p=prod(s.id);return head+`<button type="button" class="sg" id="sg-${i}" role="option" aria-selected="false" data-i="${i}"><span>${hl(p.name,s.terms)} <small>${esc(p.pack)}</small></span><small class="num">de la ${lei(minPrice(p))}</small></button>`}).join('');
-  box.style.top=matchMedia('(max-width:600px)').matches?(inp.getBoundingClientRect().bottom+6)+'px':'';
+    const p=P[s.id];return head+`<button type="button" class="sg" id="sg-${i}" role="option" aria-selected="false" data-i="${i}"><span class="sgp"><span class="sgi">${art(p)}</span><span>${hl(p.n,p.id)}</span></span><small>de la ${lei(s.min)}</small></button>`}).join('');
   box.hidden=false;inp.setAttribute('aria-expanded','true');
 }
+function refreshQ(){if(S.view==='home')drawRes();else if(S.view==='oferte')drawOT()}
 function pickSugg(i){
   const s=SG[i];if(!s)return;
-  if(s.k==='q'){S.q=s.q;$('q').value=s.q;addRecent(s.q);S.off=[];render();renderSugg();return}
-  addRecent(S.q);S.pid=s.id;S.off=[];$('sugg').hidden=true;$('q').blur();render();
-  if(window.innerWidth<860)$('offer-panel').scrollIntoView({block:'start'});
+  if(s.k==='q'){S.q=s.q;$('#q').value=s.q;addRecent(s.q);if(S.view!=='home'&&S.view!=='oferte')location.hash='';else refreshQ();renderSugg();return}
+  addRecent(S.q);$('#sugg').hidden=true;$('#q').blur();location.hash='p-'+s.id;
 }
-function offersFor(p){
-  let list=p.offers.map(o=>({...o,id:p.id+':'+o.s,u:unit(p,o.p),st:STORES[o.s]}));
-  const max=parseFloat(String(S.max).replace(',','.'));
-  list=list.filter(o=>!S.off.includes(o.s)&&(!S.onlyStock||o.stock==='in')&&(isNaN(max)||o.p<=max));
-  const key={price:o=>o.p,total:o=>o.p+(o.ship||0),perKg:o=>o.u?o.u.v:Infinity,store:o=>o.st.name,stock:o=>STOCK[o.stock][2],type:o=>o.st.type}[S.sort];
-  return list.sort((a,b)=>{const x=key(a),y=key(b);const c=typeof x==='string'?x.localeCompare(y,'ro'):x-y;return (c||a.p-b.p)*(c?S.dir:1)});
-}
-function renderProducts(){
-  const R=search(),list=R.list;
-  if(!list.some(p=>p.id===S.pid))S.pid=list[0]?list[0].id:null;
-  $('p-count').textContent='('+list.length+')';
-  $('cats').innerHTML=['',...new Set(PRODUCTS.map(p=>p.cat))].map(c=>`<button class="chip" data-act="cat" data-c="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c||'Toate')}${R.active?` <span class="num" style="opacity:.7">${c?R.counts[c]||0:R.total}</span>`:''}</button>`).join('');
-  const inf=list.length?infoHTML(R):'';$('sinfo').innerHTML=inf;$('sinfo').hidden=!inf;
-  $('plist').innerHTML=list.length?list.map(p=>`<button class="prod" data-act="pick" data-id="${p.id}" aria-pressed="${p.id===S.pid}"><strong>${hl(p.name,R.terms[p.id])}</strong><small>${hl(p.pack,R.terms[p.id])}</small><small><span class="from num">de la ${lei(minPrice(p))}</span> · ${p.offers.length} ${p.offers.length===1?'magazin':'magazine'}</small></button>`).join(''):emptyHTML(R);
-}
-function showPicked(){const l=$('plist'),el=l.querySelector('[aria-pressed="true"]');if(el&&l.scrollWidth>l.clientWidth)l.scrollLeft=el.offsetLeft-l.offsetLeft}
-function renderOffers(){
-  const p=prod(S.pid);
-  $('offer-panel').hidden=!p;
-  if(!p)return;
-  $('o-title').textContent=p.name+', '+p.pack;
-  const list=offersFor(p);
-  $('o-sub').textContent=list.length+' din '+p.offers.length+' oferte afișate';
-  $('o-dir').textContent=S.dir===1?'↑ crescător':'↓ descrescător';
-  $('store-chips').innerHTML=p.offers.map(o=>`<button class="chip" data-act="store" data-s="${o.s}" aria-pressed="${!S.off.includes(o.s)}">${esc(STORES[o.s].name)}</button>`).join('');
-  const buyable=list.filter(o=>o.stock!=='out');
-  const best=buyable.length?Math.min(...buyable.map(o=>o.p)):null;
-  $('offers').innerHTML=list.length?list.map(o=>{
-    const isBest=o.stock!=='out'&&o.p===best;
-    const inCart=S.cart.find(i=>i.id===o.id);
-    return `<article class="offer${isBest?' best':''}">
-      <div><h3>${esc(o.st.name)}</h3><div class="type">${esc(o.st.type)}</div></div>
-      <div><div class="price num">${o.from?'<span class="perkg">de la </span>':''}${lei(o.p)}</div><div class="perkg num">${o.u?lei(o.u.v)+o.u.l:""}</div>${o.ship!=null?`<div class="perkg num">+${lei(o.ship)} livrare</div>`:''}</div>
-      <div class="acts"><div class="meta">${isBest?'<span class="pill top">Cel mai mic preț</span>':''}<span class="pill ${STOCK[o.stock][1]}">${STOCK[o.stock][0]}</span><a href="${esc(o.url)}" target="_blank" rel="noopener">Vezi la magazin ↗</a></div>
-      <button class="btn primary" data-act="add" data-id="${o.id}" ${o.stock==='out'?'disabled':''}>${o.stock==='out'?'Indisponibil':inCart?'În coș: '+inCart.qty+' · mai adaugă':'Adaugă în coș'}</button></div>
-    </article>`}).join(''):'<p class="empty">Nicio ofertă nu trece de filtre. Scoate o limită sau reactivează un magazin.</p>';
-}
-function groups(items){
-  const g={};items.forEach(i=>(g[i.s]=g[i.s]||[]).push(i));
-  return Object.entries(g).map(([s,its])=>({s,its,sub:its.reduce((t,i)=>t+i.price*i.qty,0)}));
-}
-const total=items=>items.reduce((t,i)=>t+i.price*i.qty,0);
-function groupHTML(g,editable){
-  return `<div class="group"><div class="group-h"><span>${esc(STORES[g.s].name)}</span><span class="num">${lei(g.sub)}</span></div>${g.its.map(i=>{const p=prod(i.pid);return `<div class="line"><div><strong>${esc(p.name)}, ${esc(p.pack)}</strong><small class="num">${lei(i.price)} / buc · preț ales la ${when(i.at)}</small></div>${editable?`<div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Scade cantitatea">−</button><span class="num">${i.qty}</span><button data-act="inc" data-id="${i.id}" aria-label="Crește cantitatea">+</button><button class="rm" data-act="rm" data-id="${i.id}">Șterge</button></div>`:`<div class="num">${i.qty} × ${lei(i.price)}</div>`}</div>`}).join('')}</div>`;
-}
-function renderCart(){
-  const n=S.cart.reduce((t,i)=>t+i.qty,0);
-  $('cart-count').textContent=n;
-  if(!S.cart.length){$('cart-body').innerHTML='<p class="empty">Coșul este gol.</p><p><button class="btn primary" data-act="home">Caută produse</button></p>';return}
-  const gs=groups(S.cart);
-  $('cart-body').innerHTML=gs.map(g=>groupHTML(g,true)).join('')+`<div class="total"><span>Total produse</span><span class="num">${lei(total(S.cart))}</span></div><p class="muted">${gs.length} ${gs.length===1?'magazin':'magazine'} · livrarea se adaugă de fiecare magazin.</p><div class="rowbtns"><button class="btn" data-act="home">Continuă căutarea</button><button class="btn primary" data-act="checkout">Spre finalizare</button></div>`;
-  $('ck-summary').innerHTML=gs.map(g=>groupHTML(g,false)).join('')+`<div class="total"><span>Total produse</span><span class="num">${lei(total(S.cart))}</span></div>`;
-}
-function renderDone(){
-  const o=S.order;if(!o){$('done-body').innerHTML='';return}
-  $('done-body').innerHTML=`<p>Comanda <strong>${esc(o.id)}</strong> din ${when(o.at)}, pentru ${esc(o.name)}. Total produse <strong class="num">${lei(total(o.items))}</strong>.</p><p class="banner">Magazinele de mai jos nu sunt încă parteneri, deci comanda nu a fost transmisă lor și nu s-a făcut nicio plată. Până atunci poți deschide produsul la fiecare magazin.</p>`+groups(o.items).map(g=>groupHTML(g,false)+`<p class="rowbtns" style="margin:-4px 0 16px">${g.its.map(i=>{const of=prod(i.pid).offers.find(x=>x.s===i.s);return `<a class="btn" href="${esc(of.url)}" target="_blank" rel="noopener">${esc(prod(i.pid).name)} la ${esc(STORES[g.s].name)} ↗</a>`}).join('')}</p>`).join('')+'<p><button class="btn primary" data-act="home">Comandă nouă</button></p>';
-}
-function render(){
-  ['search','cart','checkout','done'].forEach(v=>$('view-'+v).hidden=S.view!==v);
-  renderProducts();renderOffers();renderCart();renderDone();showPicked();
-}
-function go(v){S.view=v;render();window.scrollTo(0,0)}
 
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;
-  const a=b.dataset.act,id=b.dataset.id;
-  if(a==='home')return go('search');
-  if(a==='cart')return go('cart');
-  if(a==='checkout')return S.cart.length&&go('checkout');
-  if(a==='pick'){S.pid=id;S.off=[];render();if(window.innerWidth<860)$('offer-panel').scrollIntoView({block:'start'});return}
-  if(a==='cat'){S.cat=b.dataset.c;S.off=[]}
-  if(a==='q'){S.q=b.dataset.q;$('q').value=S.q;S.off=[];addRecent(S.q)}
-  if(a==='want')addWanted(S.q.trim());
-  if(a==='dir'){S.dir=-S.dir}
-  if(a==='store'){const s=b.dataset.s;S.off=S.off.includes(s)?S.off.filter(x=>x!==s):[...S.off,s]}
-  if(a==='add'){
-    const [pid,s]=id.split(':');const of=prod(pid).offers.find(o=>o.s===s);
-    if(!of||of.stock==='out')return;
-    const it=S.cart.find(i=>i.id===id);
-    if(it)it.qty++;else S.cart.push({id,pid,s,price:of.p,at:Date.now(),qty:1});
-  }
-  const it=S.cart.find(i=>i.id===id);
-  if(a==='inc'&&it)it.qty++;
-  if(a==='dec'&&it){it.qty--;if(it.qty<1)S.cart=S.cart.filter(i=>i!==it)}
-  if(a==='rm')S.cart=S.cart.filter(i=>i.id!==id);
-  save();render();
+const okOffer=o=>(!S.f.shops.length||S.f.shops.includes(o.s))&&(!S.f.cond||o.cond===S.f.cond);
+function stats(p){
+  const os=OFFERS.filter(o=>o.p===p.id&&okOffer(o));
+  const av=os.filter(o=>o.stock>0),pool=S.f.stock?av:os;
+  if(!pool.length)return null;
+  const pick=av.length?av:pool,cheap=a=>a.reduce((x,y)=>y.price<x.price?y:x);
+  const best=cheap(pick),news=pick.filter(o=>o.cond==='nou');
+  return {best,min:best.price,newBest:best.cond!=='nou'&&news.length?cheap(news):null,max:Math.max(...pool.map(o=>o.price)),n:pool.length,disc:Math.max(0,...pool.map(o=>o.old?1-o.price/o.old:0))};
+}
+
+const views={};
+views.home=()=>{
+  const trio=['bueno43','airpods4','lavazzaoro'].map(i=>art(P[i])).join('');
+  const cnt=id=>PRODUCTS.filter(p=>p.cat===id).length;
+  return `<section class="hero"><div class="wrap"><div>
+  <h1>Caută un produs. Vezi cine îl vinde cel mai ieftin.</h1>
+  <p>Cauți o dată și vezi toate magazinele care au produsul, de la cel mai ieftin în sus, cu prețuri reale și link spre fiecare magazin. Pui în coș de la magazinul ales, iar comanda se împarte pe magazine, la prețul prins de tine.</p>
+  <div class="stats"><div><b>${PRODUCTS.length}</b><span>produse</span></div><div><b>${OFFERS.length}</b><span>oferte comparate</span></div><div><b>${CATS.length}</b><span>categorii</span></div><div><b>${new Set(OFFERS.map(o=>o.s)).size}</b><span>magazine comparate</span></div></div>
+  </div><div class="trio">${trio}</div></div></section>
+  <div class="wrap"><nav class="cats" id="cats" aria-label="Categorii">${CATS.map(c=>`<a class="cat" href="#${S.f.cat===c.id?'':'c-'+c.id}" aria-current="${S.f.cat===c.id}">${art(P[c.ic])}${esc(c.n)}<small>${cnt(c.id)} ${cnt(c.id)===1?'produs':'produse'}</small></a>`).join('')}</nav></div>
+  <div class="wrap home"><aside class="f"><details class="fd" open><summary>Filtre</summary>
+   <h3>Brand</h3><div class="chips" id="brands"></div>
+   <h3>Preț (lei)</h3><div class="pr"><input class="t" id="f-min" type="number" inputmode="numeric" min="0" placeholder="de la" value="${esc(S.f.min)}" aria-label="Preț minim"><span>–</span><input class="t" id="f-max" type="number" inputmode="numeric" min="0" placeholder="până la" value="${esc(S.f.max)}" aria-label="Preț maxim"></div>
+   <h3>Disponibilitate</h3><label class="ck"><input type="checkbox" id="f-stock" ${S.f.stock?'checked':''}>Doar produse în stoc</label>
+   <h3>Magazine</h3>${SHOPS.filter(s=>OFFERS.some(o=>o.s===s.id)).map(s=>`<label class="ck"><input type="checkbox" id="f-shop-${s.id}" data-shop="${s.id}" ${S.f.shops.includes(s.id)?'checked':''}>${esc(s.n)}<small>${esc(s.t)}</small></label>`).join('')}
+   <p><button class="lnk" data-a="reset">Resetează filtrele</button></p>
+  </details></aside>
+  <section><div class="bar"><b id="cnt"></b><label for="sort">Ordonează <select id="sort">
+   ${[['pa','Preț crescător'],['pd','Preț descrescător'],['shops','Nr. magazine'],['rel','Relevanță (căutare)'],['name','Nume A–Z']].map(([v,l])=>`<option value="${v}" ${S.sort===v?'selected':''}>${l}</option>`).join('')}
+  </select></label></div><div id="sinfo" class="sinfo" aria-live="polite" hidden></div><div id="res" class="grid"></div></section></div>`;
+};
+function drawRes(){
+  const el=$('#res');if(!el)return;
+  const qa=!!S.q.trim(),hero=$('.hero');if(hero)hero.hidden=qa;const cats=$('#cats');if(cats)cats.hidden=qa&&!S.f.cat;
+  const fd=$('details.fd');if(fd&&matchMedia('(max-width:860px)').matches&&qa&&fd.open&&!fd.dataset.user)fd.open=false;
+  const base=PRODUCTS.filter(p=>(!S.f.cat||p.cat===S.f.cat)&&score(p));
+  const brands=[...new Set(base.map(p=>p.br))].sort((a,b)=>a.localeCompare(b,'ro'));
+  S.f.brands=S.f.brands.filter(b=>brands.includes(b));
+  $('#brands').innerHTML=brands.map(b=>`<button class="chip" data-a="brand" data-v="${esc(b)}" aria-pressed="${S.f.brands.includes(b)}">${esc(b)}</button>`).join('')||'<span class="mut">—</span>';
+  const mn=parseFloat(S.f.min),mx=parseFloat(S.f.max);
+  const list=base.filter(p=>!S.f.brands.length||S.f.brands.includes(p.br)).map(p=>({p,st:stats(p),sc:score(p)}))
+    .filter(x=>x.st&&(isNaN(mn)||x.st.min>=mn)&&(isNaN(mx)||x.st.min<=mx)&&qPriceOk(x.st));
+  const by={rel:(a,b)=>b.sc-a.sc||a.st.min-b.st.min,pa:(a,b)=>a.st.min-b.st.min,pd:(a,b)=>b.st.min-a.st.min,disc:(a,b)=>b.st.disc-a.st.disc||a.st.min-b.st.min,shops:(a,b)=>b.st.n-a.st.n||a.st.min-b.st.min,name:(a,b)=>a.p.n.localeCompare(b.p.n,'ro')};
+  const R=search(),tier=x=>{const m=R.M[x.p.id];return m?m.ph*10+m.cov*5+m.strong*2:0};
+  list.sort((a,b)=>(R.hasWords&&S.sort!=='rel'?tier(b)-tier(a):0)||(by[S.sort]||by.pa)(a,b));
+  const inf=infoHTML(list.length);$('#sinfo').innerHTML=inf;$('#sinfo').hidden=!inf;
+  $('#cnt').textContent=`${list.length} ${list.length===1?'produs':'produse'}${S.f.cat?' în '+C[S.f.cat].n:''}${S.q?` pentru „${S.q}”`:''}`;
+  el.innerHTML=list.length?list.map(({p,st})=>`<article class="card">
+   ${st.disc>.04?`<span class="tag">până la −${Math.round(st.disc*100)}%</span>`:''}
+   <a class="pic" href="#p-${p.id}" aria-label="${esc(p.n)}">${art(p)}</a>
+   <div class="cb"><span class="kick">${esc(p.br)} · ${esc(C[p.cat].n)}</span>
+   <h3><a href="#p-${p.id}">${hl(p.n,p.id)}</a></h3>
+   <p class="from">de la <b>${lei(st.min)}</b>${condH(st.best)}</p>
+   ${st.newBest?`<span class="mut">nou de la ${lei(st.newBest.price)}</span>`:''}
+   <span class="mut">${st.n} oferte · cel mai ieftin la ${esc(SH[st.best.s].n)}${p.g?` · ${lei(st.min/p.g*100)} / 100 g`:''}</span>
+   <div class="row"><a class="btn ghost" href="#p-${p.id}">Compară</a><button class="btn" data-a="add" data-v="${st.best.id}" ${st.best.stock?'':'disabled'}>Adaugă</button></div></div></article>`).join('')
+   :`<div class="empty" style="grid-column:1/-1"><p style="margin:0 0 8px">Nu am găsit ${S.q.trim()?`„${esc(S.q.trim())}”`:'produse'}${S.f.cat?' în '+esc(C[S.f.cat].n):''}.</p>${S.f.cat?`<p><button class="lnk" data-a="allcats">Caută în toate categoriile</button></p>`:''}<p style="margin:0 0 12px">${wantBtn()} ${S.q.trim()?'·':''} <button class="lnk" data-a="reset">Resetează filtrele</button></p><div style="margin:0 0 14px">${webHTML('Caută direct în magazine:')}</div><div class="chips" style="justify-content:center">${POP.map(x=>`<button class="chip" data-a="pq" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+}
+
+const COLS=[
+ {k:'prod',l:'Produs',v:o=>P[o.p].n,s:1,all:1},
+ {k:'shop',l:'Magazin',v:o=>SH[o.s].n,s:1},
+ {k:'price',l:'Preț',v:o=>o.price},
+ {k:'ship',l:'Livrare',v:o=>o.ship??1e6},
+ {k:'total',l:'Preț cu livrare',v:tot},
+ {k:'unit',l:'Preț / kg',v:o=>P[o.p].g?o.price/P[o.p].g*1000:1e9},
+ {k:'stock',l:'Stoc',v:o=>o.stock<=0?2:o.st==='in'?0:1}
+];
+const sel=(id,label,cur,opts)=>`<label for="${id}">${label} <select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select></label>`;
+const ofilHTML=()=>{
+  const all=S.view==='oferte';
+  return `<div class="ofil">
+  <label class="ck"><input type="checkbox" id="o-stock" ${S.of.stock?'checked':''}>Doar în stoc</label>
+  ${sel('o-sort','Ordonează',S.os.k+':'+S.os.d,COLS.filter(c=>all||!c.all).flatMap(c=>[1,-1].map(d=>[c.k+':'+d,`${c.l} ${c.s?(d>0?'A–Z':'Z–A'):(d>0?'crescător':'descrescător')}`])))}
+  <div class="chips">${SHOPS.filter(s=>OFFERS.some(o=>o.s===s.id&&(all||o.p===S.arg))).map(s=>`<button class="chip" data-a="oshop" data-v="${s.id}" aria-pressed="${S.of.shops.includes(s.id)}">${esc(s.n)}</button>`).join('')}</div></div>`;
+};
+let lastRows=[];
+function drawOT(){
+  const el=$('#otab');if(!el)return;
+  const all=S.view==='oferte',cols=COLS.filter(c=>all||!c.all);
+  const R=search();const list=OFFERS.filter(o=>(all?score(P[o.p])&&(!S.f.cat||P[o.p].cat===S.f.cat)&&(R.max==null||o.price<=R.max)&&(R.min==null||o.price>=R.min):o.p===S.arg)&&(!S.of.stock||o.stock>0)&&(!S.of.cond||o.cond===S.of.cond)&&(!S.of.shops.length||S.of.shops.includes(o.s)));
+  const c=COLS.find(c=>c.k===S.os.k)||COLS.find(c=>c.k==='total'),d=S.os.d;
+  list.sort((a,b)=>{const x=c.v(a),y=c.v(b);return (c.s?String(x).localeCompare(y,'ro'):x-y)*d||tot(a)-tot(b)});
+  const bestBy={};list.forEach(o=>{if(o.stock>0&&(!bestBy[o.p]||tot(o)<tot(bestBy[o.p])))bestBy[o.p]=o});
+  const cell={
+   prod:o=>`<a href="#p-${o.p}">${esc(P[o.p].n)}</a>`,
+   shop:o=>`<b>${esc(SH[o.s].n)}</b>${bestBy[o.p]===o?'<span class="badge">cel mai ieftin</span>':''}<br><span class="mut">${esc(SH[o.s].t)}</span>`,
+   price:o=>`<b>${o.from?'<span class="mut">de la </span>':''}${lei(o.price)}</b>`,
+   ship:o=>shipTxt(o),
+   total:o=>`<b>${lei(tot(o))}</b>${o.ship==null?' <span class="mut">+ livrare</span>':''}`,
+   unit:o=>P[o.p].g?lei(o.price/P[o.p].g*1000):'—',
+   stock:o=>{const [k,t]=stockTxt(o);return `<span class="${k}">${t}</span>`}
+  };
+  const num=new Set(['price','ship','total','unit']);const txt=h=>String(h).replace(/<[^>]+>/g,'');
+  lastRows=list.map(o=>({...Object.fromEntries(cols.map(c=>[c.l,txt(cell[c.k](o))])),Link:o.url}));
+  el.innerHTML=list.length?`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${num.has(c.k)?'n':''}" ${S.os.k===c.k?`aria-sort="${d>0?'ascending':'descending'}"`:''}><button data-a="osort" data-v="${c.k}">${c.l} ${S.os.k===c.k?(d>0?'▲':'▼'):''}</button></th>`).join('')}<th></th></tr></thead>
+   <tbody>${list.map(o=>`<tr class="${bestBy[o.p]===o?'top':''}">${cols.map(c=>`<td class="${num.has(c.k)?'n':''}">${cell[c.k](o)}</td>`).join('')}<td><div class="row" style="padding:0;flex-wrap:nowrap"><button class="btn sm" data-a="add" data-v="${o.id}" ${o.stock?'':'disabled'}>În coș</button><a class="btn sm ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Magazin ↗</a></div></td></tr>`).join('')}</tbody></table></div>
+   <p class="mut">${list.length} oferte. Livrarea apare doar unde magazinul o afișează; în rest o stabilește magazinul la comandă.</p>`
+   :`<div class="empty">Nicio ofertă nu trece de filtre. <button class="lnk" data-a="oreset">Resetează filtrele</button></div>`;
+}
+views.p=()=>{
+  const p=P[S.arg];if(!p)return `<div class="wrap pg"><div class="empty">Produsul nu există. <a href="#">Înapoi la produse</a></div></div>`;
+  const os=OFFERS.filter(o=>o.p===p.id),av=os.filter(o=>o.stock>0);
+  const best=av.length?av.reduce((a,b)=>tot(b)<tot(a)?b:a):null;
+  const avn=av.filter(o=>o.cond==='nou'),bestNew=best&&best.cond!=='nou'&&avn.length?avn.reduce((a,b)=>tot(b)<tot(a)?b:a):null;
+  const mn=Math.min(...os.map(o=>o.price)),mx=Math.max(...os.map(o=>o.price));
+  return `<div class="wrap pg"><a class="back" href="#c-${p.cat}">← ${esc(C[p.cat].n)}</a>
+  <section class="phead"><div class="bigpic">${art(p)}</div><div>
+   <span class="kick">${esc(p.br)} · ${esc(C[p.cat].n)}</span><h1>${esc(p.n)}</h1>
+   <p style="margin:0 0 6px">${esc(p.d)}</p>
+   <p class="mut" style="margin:0">Îl vând ${os.length} magazine, între ${lei(mn)} și ${lei(mx)}: diferență de ${lei(mx-mn)}.</p>
+   ${best?`<div class="best"><div><div class="mut">Cel mai bun preț acum</div><div class="p">${best.from?'<span style="font-size:18px">de la </span>':''}${lei(best.price)}</div><div class="mut">la ${esc(SH[best.s].n)} · livrare ${shipTxt(best)} · <a href="${esc(best.url)}" target="_blank" rel="noopener">vezi la magazin ↗</a></div>${bestNew?`<div class="mut">Nou: ${lei(tot(bestNew))} la ${esc(SH[bestNew.s].n)} <button class="lnk" data-a="add" data-v="${bestNew.id}">Adaugă varianta nouă</button></div>`:''}</div><button class="btn" data-a="add" data-v="${best.id}">Adaugă în coș</button></div>`:'<div class="best">Momentan nu e în stoc nicăieri.</div>'}
+  </div></section>
+  <section><h2>Toate ofertele</h2><div id="ofil">${ofilHTML()}</div><div id="otab"></div></section></div>`;
+};
+views.oferte=()=>`<div class="wrap pg"><h1 style="font-size:clamp(30px,4.4vw,44px);margin:12px 0 6px;line-height:1.05">Toate ofertele${S.f.cat?' din '+esc(C[S.f.cat].n):''}${S.q?` pentru „${esc(S.q)}”`:''}</h1>
+ <p class="mut" style="margin:0 0 16px">Fiecare rând e un produs la un magazin. Apasă pe titlul unei coloane ca să ordonezi după ea; căutarea de sus filtrează produsele.${S.f.cat?` <button class="lnk" data-a="allcats">Arată toate categoriile</button>`:''}</p>
+ <div id="ofil">${ofilHTML()}</div><div id="otab"></div></div>`;
+
+function groups(){
+  const m={};
+  cart.forEach((l,i)=>{const o=OF[l.o];if(!o)return;(m[o.s]??={s:SH[o.s],lines:[]}).lines.push({...l,i,off:o})});
+  return Object.values(m).map(g=>{const sub=g.lines.reduce((a,l)=>a+l.price*l.qty,0);return {...g,sub,ship:Math.max(0,...g.lines.map(l=>l.off.ship||0))}});
+}
+const expired=l=>Date.now()-l.at>LOCK;
+const H1=t=>`<h1 style="font-size:clamp(30px,4.4vw,44px);margin:12px 0 16px;line-height:1.05">${t}</h1>`;
+views.cos=()=>{
+  if(!cart.length)return `<div class="wrap pg">${H1('Coșul tău')}<div class="empty">Coșul e gol. <a href="#">Caută produse</a> și compară prețurile.</div></div>`;
+  const gs=groups(),sub=gs.reduce((a,g)=>a+g.sub,0),ship=gs.reduce((a,g)=>a+g.ship,0);
+  const anyExp=cart.some(expired);
+  const saved=cart.reduce((a,l)=>{const o=OF[l.o];const mx=Math.max(...OFFERS.filter(x=>x.p===o.p).map(x=>x.price));return a+Math.max(0,mx-l.price)*l.qty},0);
+  return `<div class="wrap pg">${H1('Coșul tău')}<div class="cartg"><div>
+  ${gs.map(g=>`<section class="shopbox"><header><b>${esc(g.s.n)}</b><span class="mut">${g.ship?`Livrare ${lei(g.ship)}`:'Livrarea o stabilește magazinul'}</span></header>
+   ${g.lines.map(l=>{
+     const p=P[l.off.p],cur=l.off.price;
+     let lk;
+     if(expired(l))lk=`<div class="lock exp">Blocarea prețului a expirat. Prețul de acum e ${lei(cur)}. <button class="lnk" data-a="relock" data-v="${l.i}">Acceptă și blochează din nou</button></div>`;
+     else if(Math.abs(cur-l.price)>.001)lk=cur>l.price?`<div class="lock ok">Magazinul a urcat prețul la ${lei(cur)}; tu plătești ${lei(l.price)}, blocat până la ${hm(l.at+LOCK)}.</div>`:`<div class="lock ok">Magazinul a scăzut prețul la ${lei(cur)}. <button class="lnk" data-a="relock" data-v="${l.i}">Ia prețul nou</button></div>`;
+     else lk=`<div class="lock ok">Preț blocat la ${hm(l.at)}, garantat până la ${hm(l.at+LOCK)}</div>`;
+     const alt=OFFERS.filter(o=>o.p===p.id&&o.s!==l.off.s&&o.stock>0&&o.cond===l.off.cond).sort((a,b)=>a.price-b.price)[0];
+     const altH=alt&&alt.price<l.price-.005?`<div class="alt">Mai ieftin la ${esc(SH[alt.s].n)}: ${lei(alt.price)}. <button class="lnk" data-a="swap" data-v="${l.i}|${alt.id}">Mută acolo</button></div>`:'';
+     return `<div class="cl"><a class="mini" href="#p-${p.id}">${art(p)}</a><div><a href="#p-${p.id}"><b>${esc(p.n)}</b></a>${condH(l.off)}<div class="mut">${lei(l.price)} / buc</div>${lk}${altH}</div>
+      <div class="qty"><button data-a="dec" data-v="${l.i}" aria-label="Scade cantitatea">−</button><span>${l.qty}</span><button data-a="inc" data-v="${l.i}" aria-label="Crește cantitatea">+</button></div>
+      <div class="lt">${lei(l.price*l.qty)}</div><button class="x" data-a="rm" data-v="${l.i}" aria-label="Scoate din coș">×</button></div>`}).join('')}
+   </section>`).join('')}
+  </div><aside class="sum"><h2>Sumar</h2><dl><dt>Produse</dt><dd>${lei(sub)}</dd><dt>Livrare afișată (${gs.length} ${gs.length===1?'magazin':'magazine'})</dt><dd>${ship?lei(ship):'la magazin'}</dd><dt class="tot">Total</dt><dd class="tot">${lei(sub+ship)}</dd></dl>
+   ${saved>.01?`<p class="save">Economisești ${lei(saved)} față de cel mai scump magazin.</p>`:''}
+   ${anyExp?`<p class="err">Reconfirmă prețurile expirate ca să continui.</p><button class="btn big" disabled>Continuă spre plată</button>`:`<a class="btn big" href="#checkout">Continuă spre plată</a>`}
+   <p class="mut">Comanda se împarte automat: fiecare magazin primește doar produsele lui.</p>
+  </aside></div></div>`;
+};
+views.checkout=()=>{
+  if(!cart.length)return views.cos();
+  const gs=groups(),total=gs.reduce((a,g)=>a+g.sub+g.ship,0),F=S.form;
+  const f=(k,l,t='text',ac='',w='')=>`<label class="${w}">${l}<input class="t" id="co-${k}" type="${t}" autocomplete="${ac}" value="${esc(F[k]||'')}"></label>`;
+  const pay=[['ramburs','Numerar la livrare','Plătești curierului fiecărui magazin.'],['card-curier','Card la curier','POS la livrare.'],['online','Card online','Ești trimis la procesatorul de plăți. În prototip nu se cere niciun card.']];
+  return `<div class="wrap pg"><a class="back" href="#cos">← Înapoi la coș</a><div class="cartg"><form id="cof" novalidate>
+   ${H1('Finalizează comanda')}
+   <fieldset><legend>Date de livrare</legend><div class="fg">${f('nume','Nume și prenume','text','name')}${f('tel','Telefon','tel','tel')}${f('email','Email','email','email','w')}${f('adresa','Adresă (stradă, număr, bloc, ap.)','text','street-address','w')}${f('oras','Localitate','text','address-level2')}${f('judet','Județ','text','address-level1')}
+   <label class="w">Mențiuni pentru curier (opțional)<input class="t" id="co-note" type="text" value="${esc(F.note||'')}"></label></div></fieldset>
+   <p class="mut">Prototip: nu se face nicio plată și comanda nu pleacă la magazine. Se salvează în acest browser, iar după aceea poți cumpăra fiecare produs direct de la magazin.</p>
+   <p class="err" id="err"></p><button class="btn big" type="submit">Salvează comanda · ${lei(total)}</button></form>
+   <aside class="sum"><h2>Comanda merge la ${gs.length} ${gs.length===1?'magazin':'magazine'}</h2>
+   ${gs.map(g=>`<div style="margin-bottom:12px"><b>${esc(g.s.n)}</b><div class="mut">${g.lines.map(l=>`${l.qty} × ${esc(P[l.off.p].n)}${l.off.cond==='resigilat'?' (resigilat)':''}`).join('<br>')}</div><div class="mut">Produse ${lei(g.sub)} · livrare ${g.ship?lei(g.ship):'stabilită de magazin'}</div></div>`).join('')}
+   <dl><dt class="tot">Total</dt><dd class="tot">${lei(total)}</dd></dl></aside></div></div>`;
+};
+function place(){
+  const F=S.form,err=$('#err');
+  const miss=[['nume','numele'],['tel','telefonul'],['email','emailul'],['adresa','adresa'],['oras','localitatea'],['judet','județul']].filter(([k])=>!String(F[k]||'').trim());
+  if(miss.length){err.textContent='Completează '+miss.map(m=>m[1]).join(', ')+'.';$('#co-'+miss[0][0])?.focus();return}
+  if(!/^[+0-9 ().-]{9,}$/.test(F.tel)){err.textContent='Numărul de telefon pare greșit.';$('#co-tel').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email)){err.textContent='Adresa de email pare greșită.';$('#co-email').focus();return}
+  if(cart.some(expired)){location.hash='cos';return}
+  const now=Date.now(),id='CT-'+String(now).slice(-6);
+  const subs=groups().map(g=>({shop:g.s.id,ref:g.s.id.slice(0,3).toUpperCase()+'-'+Math.floor(10000+Math.random()*89999),
+    items:g.lines.map(l=>({offer:l.o,product:l.off.p,name:P[l.off.p].n,cond:l.off.cond,qty:l.qty,price:l.price,lockedAt:l.at})),sub:g.sub,ship:g.ship}));
+  orders.unshift({id,at:now,client:{nume:F.nume,tel:F.tel,email:F.email,adresa:F.adresa,oras:F.oras,judet:F.judet,note:F.note},plata:'la magazin',subs,total:subs.reduce((a,s)=>a+s.sub+s.ship,0)});
+  save('orders',orders);
+  subs.forEach(s=>s.items.forEach(it=>{const o=OF[it.offer];if(o&&o.stock<60)o.stock=Math.max(0,o.stock-it.qty)}));
+  cart=[];saveCart();
+  S.form={nume:'',tel:'',email:'',adresa:'',oras:'',judet:'',note:'',plata:F.plata};
+  location.hash='comanda-'+id;
+}
+const STEPS=['Trimisă către magazin','Confirmată de magazin','Predată curierului'];
+const stepOf=(o,i)=>{const el=Date.now()-o.at-i*1500;return el<2500?0:el<7000?1:2};
+const stepsHTML=(o,i)=>STEPS.map((t,k)=>`<li class="${k<=stepOf(o,i)?'d':''}">${t}</li>`).join('');
+const shopName=id=>SH[id]?.n||id;
+const payload=(o,s)=>JSON.stringify({partner:shopName(s.shop),partner_order_ref:s.ref,order:o.id,created_at:new Date(o.at).toISOString(),items:s.items.map(it=>({sku:it.offer,name:it.name,condition:it.cond,qty:it.qty,unit_price_locked:+it.price.toFixed(2),price_locked_at:new Date(it.lockedAt).toISOString()})),shipping:{cost:+s.ship.toFixed(2),recipient:o.client.nume,phone:o.client.tel,address:`${o.client.adresa}, ${o.client.oras}, jud. ${o.client.judet}`,note:o.client.note||undefined},total:+(s.sub+s.ship).toFixed(2)},null,2);
+views.done=()=>{
+  const o=orders.find(x=>x.id===S.arg);
+  if(!o)return `<div class="wrap pg"><div class="empty">Comanda nu a fost găsită. <a href="#comenzi">Vezi comenzile</a></div></div>`;
+  return `<section class="okband"><div class="wrap"><h1>Comanda ${esc(o.id)} e salvată</h1>
+  <p>${dt(o.at)} · total ${lei(o.total)} · împărțită în ${o.subs.length} ${o.subs.length===1?'comandă':'comenzi'}, câte una pentru fiecare magazin. Magazinele nu sunt încă parteneri, așa că n-am trimis-o și nu s-a plătit nimic: cumpără fiecare produs de la magazin, cu linkurile de mai jos.</p>
+  <div class="flow"><span>Tu</span><i>→</i><span>caută.</span><i>→</i>${o.subs.map(s=>`<span>${esc(shopName(s.shop))}</span>`).join('')}</div></div></section>
+  <div class="wrap pg"><div class="subs">${o.subs.map((s,i)=>`<article class="sub"><h3>${esc(shopName(s.shop))}</h3><div class="mut">Ref. ${esc(s.ref)}</div>
+   <ul>${s.items.map(it=>`<li>${it.qty} × ${esc(it.name)} · ${lei(it.price)} · <a href="${esc(OF[it.offer]?.url||'#')}" target="_blank" rel="noopener">cumpără la magazin ↗</a></li>`).join('')}</ul>
+   <div>Produse ${lei(s.sub)} · livrare ${s.ship?lei(s.ship):'stabilită de magazin'} · <b>${lei(s.sub+s.ship)}</b></div>
+   <details class="api"><summary>Ce va primi magazinul când devine partener</summary><pre id="pl-${i}">${esc(payload(o,s))}</pre><button class="btn sm ghost" data-a="copy" data-v="pl-${i}">Copiază JSON</button></details></article>`).join('')}</div>
+   <p style="margin-top:24px"><a class="btn ghost" href="#">Continuă cumpărăturile</a> <a class="btn ghost" href="#comenzi">Toate comenzile</a></p></div>`;
+};
+views.comenzi=()=>`<div class="wrap pg">${H1('Comenzile mele')}
+ ${orders.length?`<div class="olist">${orders.map(o=>`<a class="oi" href="#comanda-${esc(o.id)}"><span><b>${esc(o.id)}</b> <span class="mut">· ${dt(o.at)}</span><br><span class="mut">${o.subs.map(s=>esc(shopName(s.shop))).join(', ')}</span></span><b>${lei(o.total)}</b></a>`).join('')}</div>`:'<div class="empty">Nu ai încă nicio comandă. <a href="#">Caută produse</a></div>'}
+ <p class="mut">Comenzile din prototip sunt păstrate doar în acest browser.</p></div>`;
+
+function draw(){
+  $('#main').innerHTML=(views[S.view]||views.home)();
+  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  drawRes();drawOT();
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let v='home',arg='';
+  if(h.startsWith('p-')){v='p';arg=h.slice(2)}
+  else if(h.startsWith('c-')){v='home';S.f.cat=C[h.slice(2)]?h.slice(2):''}
+  else if(h.startsWith('comanda-')){v='done';arg=h.slice(8)}
+  else if(['oferte','cos','checkout','comenzi'].includes(h))v=h;
+  else if(h==='')S.f.cat='';
+  if(v==='p'&&S.view!=='p')S.of.shops=[];
+  S.view=v;S.arg=arg;draw();
+  if(v==='home'&&S.f.cat)$('#cats')?.scrollIntoView();else window.scrollTo(0,0);
+}
+
+let tt;
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
+function add(id){
+  const o=OF[id];if(!o||!o.stock)return;
+  const ex=cart.find(l=>l.o===id);
+  if(ex){if(expired(ex)){ex.price=o.price;ex.at=Date.now()}ex.qty=Math.min(ex.qty+1,o.stock)}
+  else cart.push({o:id,qty:1,price:o.price,at:Date.now()});
+  saveCart();
+  toast(`<span>${esc(P[o.p].n)} de la ${esc(SH[o.s].n)}, ${lei(o.price)}. Preț blocat 30 min.</span><a href="#cos">Vezi coșul</a>`);
+  if(S.view==='cos')draw();
+}
+const reCart=()=>{saveCart();if(S.view==='cos'||S.view==='checkout')draw()};
+const press=(sel,on)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',on(b.dataset.v)));
+const A={
+  add,
+  brand:v=>{const a=S.f.brands,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);drawRes()},
+  cond:v=>{S.f.cond=v;press('[data-a=cond]',x=>x===v);drawRes()},
+  reset:()=>{const cat=S.f.cat;S.f=F0();S.f.cat=cat;S.q='';$('#q').value='';S.sort='pa';draw()},
+  allcats:()=>{S.f.cat='';draw()},
+  want:()=>{addWanted(S.q.trim());drawRes()},
+  pq:v=>{S.q=v;$('#q').value=v;addRecent(v);refreshQ()},
+  oshop:(v,b)=>{const a=S.of.shops,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);b.setAttribute('aria-pressed',i<0);drawOT()},
+  oreset:()=>{S.of={stock:false,ship:0,rating:0,days:0,cond:'',shops:[]};$('#ofil').innerHTML=ofilHTML();drawOT()},
+  osort:v=>{S.os=S.os.k===v?{k:v,d:-S.os.d}:{k:v,d:1};const s=$('#o-sort');if(s)s.value=S.os.k+':'+S.os.d;drawOT()},
+  inc:i=>{const l=cart[i],o=OF[l.o];if(l.qty<o.stock)l.qty++;else toast('Magazinul nu mai are stoc pentru mai multe bucăți.');reCart()},
+  dec:i=>{const l=cart[i];l.qty>1?l.qty--:cart.splice(i,1);reCart()},
+  rm:i=>{cart.splice(i,1);reCart()},
+  relock:i=>{const l=cart[i];l.price=OF[l.o].price;l.at=Date.now();reCart()},
+  swap:v=>{const [i,id]=v.split('|'),l=cart[+i],o=OF[id];const ex=cart.find(x=>x.o===id);
+    if(ex){ex.qty=Math.min(ex.qty+l.qty,o.stock);cart.splice(+i,1)}else cart[+i]={o:id,qty:Math.min(l.qty,o.stock),price:o.price,at:Date.now()};
+    reCart();toast(`Mutat la ${esc(SH[o.s].n)}, ${lei(o.price)}.`)},
+  expire:()=>{cart.forEach(l=>l.at=Date.now()-LOCK-1000);reCart()},
+  copy:(v,b)=>{const t=$('#'+v)?.textContent||'';try{navigator.clipboard.writeText(t).then(()=>b.textContent='Copiat',()=>b.textContent='Copierea a fost refuzată')}catch(e){b.textContent='Copierea a fost refuzată'}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();A[b.dataset.a]?.(b.dataset.v,b)});
+document.addEventListener('input',e=>{
+  const t=e.target,id=t.id;
+  if(id==='q'){S.q=t.value;refreshQ();renderSugg()}
+  else if(id==='sort'){S.sort=t.value;drawRes()}
+  else if(id==='f-min'){S.f.min=t.value;drawRes()}
+  else if(id==='f-max'){S.f.max=t.value;drawRes()}
+  else if(id==='f-stock'){S.f.stock=t.checked;drawRes()}
+  else if(t.dataset.shop){const a=S.f.shops,i=a.indexOf(t.dataset.shop);t.checked?i<0&&a.push(t.dataset.shop):i>=0&&a.splice(i,1);drawRes()}
+  else if(id==='o-stock'){S.of.stock=t.checked;drawOT()}
+  else if(id==='o-cond'){S.of.cond=t.value;drawOT()}
+  else if(id==='o-ship'){S.of.ship=+t.value;drawOT()}
+  else if(id==='o-days'){S.of.days=+t.value;drawOT()}
+  else if(id==='o-rating'){S.of.rating=+t.value;drawOT()}
+  else if(id==='o-sort'){const [k,d]=t.value.split(':');S.os={k,d:+d};drawOT()}
+  else if(t.name==='plata'){S.form.plata=t.value}
+  else if(id.startsWith('co-')){S.form[id.slice(3)]=t.value}
 });
-const qi=$('q');
-qi.addEventListener('input',e=>{S.q=e.target.value;S.off=[];if(S.view!=='search')S.view='search';render();renderSugg()});
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.fd'))e.target.dataset.user=1},true);
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='cof')place();
+  else if(e.target.id==='sform'){S.q=$('#q').value;addRecent(S.q);$('#sugg').hidden=true;$('#q').blur();if(S.view==='oferte')drawOT();else if(S.view==='home'){drawRes();$('#cnt')?.scrollIntoView()}else location.hash=''}
+});
+addEventListener('hashchange',route);
+const qi=$('#q');
 qi.addEventListener('focus',renderSugg);
-qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi){$('sugg').hidden=true;qi.setAttribute('aria-expanded','false');if(S.q.trim()&&search().list.length)addRecent(S.q)}},180));
+qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi){$('#sugg').hidden=true;qi.setAttribute('aria-expanded','false')}},180));
 qi.addEventListener('keydown',e=>{
-  const box=$('sugg');
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.hidden)renderSugg();if(!SG.length)return;e.preventDefault();sgi=(sgi+(e.key==='ArrowDown'?1:-1)+SG.length)%SG.length;box.querySelectorAll('.sg').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.i==sgi)));$('sg-'+sgi)?.scrollIntoView({block:'nearest'});qi.setAttribute('aria-activedescendant','sg-'+sgi)}
-  else if(e.key==='Enter'){e.preventDefault();if(sgi>=0&&!box.hidden)pickSugg(sgi);else{addRecent(S.q);box.hidden=true;qi.blur()}}
+  const box=$('#sugg');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.hidden)renderSugg();if(!SG.length)return;e.preventDefault();sgi=(sgi+(e.key==='ArrowDown'?1:-1)+SG.length)%SG.length;box.querySelectorAll('.sg').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.i==sgi)));$('#sg-'+sgi)?.scrollIntoView({block:'nearest'});qi.setAttribute('aria-activedescendant','sg-'+sgi)}
+  else if(e.key==='Enter'&&sgi>=0&&!box.hidden){e.preventDefault();pickSugg(sgi)}
   else if(e.key==='Escape'){box.hidden=true;qi.setAttribute('aria-expanded','false')}
 });
-$('sugg').addEventListener('mousedown',e=>e.preventDefault());
-$('sugg').addEventListener('click',e=>{const x=e.target.closest('.sg');if(x)pickSugg(+x.dataset.i)});
-$('p-sort').addEventListener('change',e=>{S.psort=e.target.value;render()});
-$('o-sort').addEventListener('change',e=>{S.sort=e.target.value;render()});
-$('f-max').addEventListener('input',e=>{S.max=e.target.value;renderOffers()});
-$('f-stock').addEventListener('change',e=>{S.onlyStock=e.target.checked;renderOffers()});
-const FIELDS=['name','phone','email','addr','city','county'];
-FIELDS.forEach(f=>$('ck-'+f).addEventListener('input',e=>{S.form[f]=e.target.value}));
-$('ck-form').addEventListener('submit',e=>{
-  e.preventDefault();
-  const v={};FIELDS.forEach(f=>v[f]=$('ck-'+f).value.trim());
-  const miss=FIELDS.find(f=>!v[f]);
-  if(miss){$('ck-err').textContent='Completează toate câmpurile, apoi încearcă din nou.';$('ck-'+miss).focus();return}
-  if(!/^\S+@\S+\.\S+$/.test(v.email)){$('ck-err').textContent='Adresa de email nu pare corectă.';$('ck-email').focus();return}
-  if(!S.cart.length){$('ck-err').textContent='Coșul este gol.';return}
-  $('ck-err').textContent='';
-  S.order={id:'RF-'+Date.now().toString(36).toUpperCase(),at:Date.now(),name:v.name,items:S.cart.map(i=>({...i}))};
-  try{const all=JSON.parse(localStorage.getItem('rafturi.orders')||'[]');all.push({...S.order,contact:v});localStorage.setItem('rafturi.orders',JSON.stringify(all))}catch(err){}
-  S.cart=[];S.form={};save();$('ck-form').reset();go('done');
-});
-addEventListener('claude:export',e=>e.detail.setRows('#offers',PRODUCTS.flatMap(p=>p.offers.map(o=>({Produs:p.name+', '+p.pack,Magazin:STORES[o.s].name,'Preț':lei(o.p),'Preț pe unitate':unit(p,o.p)?lei(unit(p,o.p).v)+unit(p,o.p).l:'',Stoc:STOCK[o.stock][0],Link:o.url})))));
+$('#sugg').addEventListener('mousedown',e=>e.preventDefault());
+$('#sugg').addEventListener('click',e=>{const x=e.target.closest('.sg');if(x)pickSugg(+x.dataset.i)});
+addEventListener('claude:export',e=>{if(lastRows.length&&$('#otab'))e.detail.setRows('#otab',lastRows)});
+let tick=0;
+setInterval(()=>{
+  tick++;
+  if(S.view==='done'){const o=orders.find(x=>x.id===S.arg);o?.subs.forEach((s,i)=>{const el=$('#st-'+i);if(el)el.innerHTML=stepsHTML(o,i)})}
+  else if(S.view==='cos'&&tick%15===0&&cart.length&&!document.activeElement?.closest('.cartg'))draw();
+},2000);
 
-function start(d){
-  load();
-  if(d&&d.view){S={...S,...d};S.cart=(S.cart||[]).filter(i=>prod(i.pid)&&STORES[i.s])}
-  $('q').value=S.q;$('p-sort').value=S.psort;$('o-sort').value=S.sort;$('f-max').value=S.max;$('f-stock').checked=S.onlyStock;
-  FIELDS.forEach(f=>$('ck-'+f).value=S.form[f]||'');
-  render();
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({q:S.q,f:S.f,sort:S.sort,of:S.of,os:S.os,form:S.form}));
+const start=d=>{if(d&&d.f&&'brands' in d.f)Object.assign(S,d);$('#q').value=S.q;saveCart();route()};
+H?.ready?H.ready(start):start(H?.data??{});
 }
-const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>S);
-if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 </script>
 </body>
 </html>
