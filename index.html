@@ -13,6 +13,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151110);--ink:light-dark(#1e1613,#f5eeea);--mut:light-dark(#6d5f58,#b7a8a0);--line:light-dark(#ece3dd,#332824);--panel:light-dark(#faf4f0,#201916);--choc:#3b1c10;--choc2:#5a2c1b;--milk:#fff6ef;--acc:light-dark(#d9380a,#ff6a3d);--accbg:#d9380a;--ok:light-dark(#0b7a44,#58d695);--warn:light-dark(#9a5300,#ffb547);--hi:light-dark(#fff0e8,#2c1b13)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -207,7 +208,7 @@ mark{background:color-mix(in srgb,var(--acc) 26%,transparent);color:inherit;bord
 <main id="main"></main>
 <footer>
   <div class="wrap">
-    <div><b>caută.</b> prototip. Prețuri citite de pe site-urile magazinelor din România pe 18–19 dec. 2026; se pot schimba oricând, verifică la magazin înainte să cumperi. Magazinele nu sunt încă parteneri: comenzile se salvează doar în browserul tău.</div>
+    <div><b>caută.</b> prototip. Prețuri citite de pe site-urile magazinelor din România pe 18–19 dec. 2026; se pot schimba oricând, verifică la magazin înainte să cumperi. Magazinele nu sunt încă parteneri: comenzile se salvează doar în browserul tău. Fotografiile produselor: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, licență CC BY-SA.</div>
   </div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -419,7 +420,10 @@ const SHAPES={
  printer:(m,b)=>`<rect x="34" y="12" width="52" height="26" fill="#fff" stroke="#000" stroke-opacity=".18"/><rect x="14" y="34" width="92" height="46" rx="8" fill="${m}" stroke="#000" stroke-opacity=".14"/><rect x="14" y="34" width="92" height="11" rx="5" fill="${b}"/><rect x="28" y="72" width="64" height="32" fill="#fff" stroke="#000" stroke-opacity=".18"/><path d="M36 82h40M36 90h30" stroke="#999" stroke-width="2"/><circle cx="94" cy="58" r="4" fill="#3ddc84"/>`,
  dryer:(m,b)=>`<circle cx="44" cy="46" r="29" fill="${m}"/><circle cx="44" cy="46" r="15" fill="${b}"/><rect x="66" y="38" width="42" height="17" rx="7" fill="${m}"/><rect x="36" y="70" width="17" height="42" rx="8" fill="${b}"/>`
 };
+// poze reale: Open Food Facts (CC BY-SA), cod de bare = sursa fiecărei poze
+const IMG={bueno43:'80052760',surprise20:'54088191',joy20:'80310891',choc100:'80050858',country:'40084176',bueno215:'8000500015803',pingui4:'4008400290423',pingui1:'4008400290126',buenowhite:'80761761',choc50:'80177609',maxi100:'8000500295632',panecioc:'8000500283240',brioss:'8000500283158',delice10:'8000500267103',cards:'8000500269169',nutella400:'3017620422003',lavazzaoro:'8000070020559'};
 function art(p){
+  if(IMG[p.id])return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(p.n)}"><image href="img/${p.id}.jpg" x="4" y="4" width="112" height="112" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const f=SHAPES[p.sh]||SHAPES.box;
   return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="42" ry="6" fill="#000" opacity=".13"/>${f(p.c[0],p.c[1])}</svg>`;
 }
@@ -585,7 +589,7 @@ views.home=()=>{
   <div class="stats"><div><b>${PRODUCTS.length}</b><span>produse</span></div><div><b>${OFFERS.length}</b><span>oferte comparate</span></div><div><b>${CATS.length}</b><span>categorii</span></div><div><b>${new Set(OFFERS.map(o=>o.s)).size}</b><span>magazine comparate</span></div></div>
   </div><div class="trio">${trio}</div></div></section>
   <div class="wrap"><nav class="cats" id="cats" aria-label="Categorii">${CATS.map(c=>`<a class="cat" href="#${S.f.cat===c.id?'':'c-'+c.id}" aria-current="${S.f.cat===c.id}">${art(P[c.ic])}${esc(c.n)}<small>${cnt(c.id)} ${cnt(c.id)===1?'produs':'produse'}</small></a>`).join('')}</nav></div>
-  <div class="wrap home"><aside class="f"><details class="fd" open><summary>Filtre</summary>
+  <div class="wrap home"><aside class="f"><details class="fd" ${matchMedia('(max-width:860px)').matches?'':'open'}><summary>Filtre</summary>
    <h3>Brand</h3><div class="chips" id="brands"></div>
    <h3>Preț (lei)</h3><div class="pr"><input class="t" id="f-min" type="number" inputmode="numeric" min="0" placeholder="de la" value="${esc(S.f.min)}" aria-label="Preț minim"><span>–</span><input class="t" id="f-max" type="number" inputmode="numeric" min="0" placeholder="până la" value="${esc(S.f.max)}" aria-label="Preț maxim"></div>
    <h3>Disponibilitate</h3><label class="ck"><input type="checkbox" id="f-stock" ${S.f.stock?'checked':''}>Doar produse în stoc</label>
@@ -599,7 +603,6 @@ views.home=()=>{
 function drawRes(){
   const el=$('#res');if(!el)return;
   const qa=!!S.q.trim(),hero=$('.hero');if(hero)hero.hidden=qa;const cats=$('#cats');if(cats)cats.hidden=qa&&!S.f.cat;
-  const fd=$('details.fd');if(fd&&matchMedia('(max-width:860px)').matches&&qa&&fd.open&&!fd.dataset.user)fd.open=false;
   const base=PRODUCTS.filter(p=>(!S.f.cat||p.cat===S.f.cat)&&score(p));
   const brands=[...new Set(base.map(p=>p.br))].sort((a,b)=>a.localeCompare(b,'ro'));
   S.f.brands=S.f.brands.filter(b=>brands.includes(b));
@@ -672,7 +675,7 @@ views.p=()=>{
   const avn=av.filter(o=>o.cond==='nou'),bestNew=best&&best.cond!=='nou'&&avn.length?avn.reduce((a,b)=>tot(b)<tot(a)?b:a):null;
   const mn=Math.min(...os.map(o=>o.price)),mx=Math.max(...os.map(o=>o.price));
   return `<div class="wrap pg"><a class="back" href="#c-${p.cat}">← ${esc(C[p.cat].n)}</a>
-  <section class="phead"><div class="bigpic">${art(p)}</div><div>
+  <section class="phead"><div><div class="bigpic">${art(p)}</div>${IMG[p.id]?`<p class="mut" style="font-size:12px;margin:6px 0 0">Foto: <a href="https://world.openfoodfacts.org/product/${IMG[p.id]}" target="_blank" rel="noopener">Open Food Facts</a>, licență CC BY-SA</p>`:'<p class="mut" style="font-size:12px;margin:6px 0 0">Ilustrație; nu avem încă o fotografie liberă a produsului.</p>'}</div><div>
    <span class="kick">${esc(p.br)} · ${esc(C[p.cat].n)}</span><h1>${esc(p.n)}</h1>
    <p style="margin:0 0 6px">${esc(p.d)}</p>
    <p class="mut" style="margin:0">Îl vând ${os.length} magazine, între ${lei(mn)} și ${lei(mx)}: diferență de ${lei(mx-mn)}.</p>
@@ -839,7 +842,6 @@ document.addEventListener('input',e=>{
   else if(t.name==='plata'){S.form.plata=t.value}
   else if(id.startsWith('co-')){S.form[id.slice(3)]=t.value}
 });
-document.addEventListener('toggle',e=>{if(e.target.matches?.('details.fd'))e.target.dataset.user=1},true);
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='cof')place();
