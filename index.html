@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafturi – compară prețuri</title>
+<meta name="claude:search" content="Rafturi este un comparator de prețuri pentru produse, ca un metasearch de cumpărături. Cauți un produs (dulciuri, alimente, articole pentru copii, electronice, cafea), vezi toate magazinele care îl vând, filtrezi și ordonezi ofertele după preț, preț pe kilogram, magazin sau stoc, apoi pui în coș și plasezi comanda grupată pe magazine. Căutarea recunoaște numele produselor scrise oricum (cu sau fără spații), înțelege greșeli de tastare, cuvinte prescurtate sau lipite, cuvinte fără diacritice și filtre ca „sub 10 lei”, cu sugestii pe măsură ce scrii, și oferă căutare directă în magazinele mari când un produs lipsește din catalog. Ofertele pot fi ordonate și după preț cu livrare. Prototip cu prețuri reale din magazine online din România.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one working column, max 1040px; products left, offers right from 860px up. */
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#14213a;--muted:#5b6880;--line:#dbe2ea;--accent:#1f4fd8;--accent-ink:#fff;--good:#0b7a4b;--warn:#955200;--bad:#b3261e;--best:#e3f4ea;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1520;--surface:#182030;--ink:#e8edf5;--muted:#9aa7bd;--line:#2b3549;--accent:#86a8ff;--accent-ink:#0b1430;--good:#52d49b;--warn:#f0b35a;--bad:#ff8a80;--best:#143524}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1520;--surface:#182030;--ink:#e8edf5;--muted:#9aa7bd;--line:#2b3549;--accent:#86a8ff;--accent-ink:#0b1430;--good:#52d49b;--warn:#f0b35a;--bad:#ff8a80;--best:#143524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.brand{font:800 22px/1 var(--display);letter-spacing:-.02em;background:none;border:0;padding:6px 0}
+.brand span{color:var(--accent)}
+.search{flex:1 1 120px;display:flex;min-width:0}
+.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+.cartbtn{position:relative;white-space:nowrap}
+.cartbtn b{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 8px;margin-left:6px;font-size:13px}
+.search{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px;z-index:20;max-height:70vh;overflow:auto}
+@media (max-width:600px){.sugg{position:fixed;left:8px;right:8px}}
+.sg{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:10px;min-height:44px;align-items:center}
+.sg[aria-selected="true"],.sg:hover{background:var(--bg)}
+.sg small{color:var(--muted);white-space:nowrap}
+.sg-h{font-size:12px;color:var(--muted);padding:8px 10px 2px;font-weight:600}
+mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.sinfo{font-size:14px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.sinfo p{margin:0}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:auto}
+</style>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" data-act="home" aria-label="Rafturi, înapoi la căutare">raf<span>turi</span></button>
+    <div class="search">
+      <label for="q" hidden>Caută produs</label>
+      <input id="q" type="search" placeholder="Caută: kinder, cafea, scutece, sub 10 lei" value="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search">
+      <div id="sugg" class="sugg" role="listbox" aria-label="Sugestii" hidden></div>
+    </div>
+    <button class="btn cartbtn" data-act="cart">Coș<b id="cart-count" class="num">0</b></button>
+  </div>
+</header>
+
+<style>
+main{padding:18px 0 56px}
+.cols{display:grid;gap:18px}
+@media (min-width:860px){.cols{grid-template-columns:320px minmax(0,1fr);align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.panel-h h2{font-size:18px}
+select,.field input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:none}
+@media (max-width:859px){.plist{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.plist .prod{flex:0 0 220px;scroll-snap-align:start}}
+.prod{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.prod[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:var(--surface)}
+.prod strong{font-weight:600}
+.prod small{color:var(--muted)}
+.prod .from{font-weight:600;color:var(--ink)}
+</style>
+<main class="wrap">
+<section id="view-search">
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Produse <span id="p-count" class="muted num"></span></h2>
+        <div>
+          <label for="p-sort" hidden>Ordonează produsele</label>
+          <select id="p-sort">
+            <option value="min">Preț minim</option>
+            <option value="rel">Relevanță</option>
+            <option value="name">Nume</option>
+            <option value="stores">Nr. magazine</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" id="cats" aria-label="Categorii"></div>
+      <div id="sinfo" class="sinfo" aria-live="polite" hidden></div>
+      <div id="plist" class="plist"></div>
+    </div>
+
+<style>
+.ohead h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
+.ohead p{margin:4px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:14px 0 10px;padding:12px;background:var(--bg);border-radius:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.field input[type=number]{width:110px}
+.sortrow{display:flex;gap:6px}
+.check{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
+.check input{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.offers{display:flex;flex-direction:column;gap:8px}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}
+.offer.best{background:var(--best);border-color:var(--good)}
+.offer h3{font:600 16px/1.25 var(--body)}
+.offer .type{font-size:13px;color:var(--muted)}
+.price{font:800 22px/1 var(--display);text-align:right;white-space:nowrap}
+.perkg{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;border:1px solid currentColor}
+.pill.in{color:var(--good)}.pill.unk{color:var(--warn)}.pill.out{color:var(--bad)}.pill.top{color:var(--good);background:var(--surface)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.acts a{color:var(--accent);font-size:14px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+</style>
+    <div class="panel" id="offer-panel">
+      <div class="ohead">
+        <h1 id="o-title"></h1>
+        <p id="o-sub" class="muted"></p>
+      </div>
+      <div class="tools">
+        <div class="field">
+          <label for="o-sort">Ordonează după</label>
+          <div class="sortrow">
+            <select id="o-sort">
+              <option value="price">Preț</option>
+              <option value="total">Preț cu livrare</option>
+              <option value="perKg">Preț pe kg / bucată</option>
+              <option value="store">Magazin</option>
+              <option value="stock">Stoc</option>
+              <option value="type">Tip magazin</option>
+            </select>
+            <button class="btn" id="o-dir" data-act="dir" aria-label="Schimbă direcția">↑ crescător</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-max">Preț maxim (lei)</label>
+          <input id="f-max" type="number" min="0" step="0.1" inputmode="decimal" placeholder="fără limită">
+        </div>
+        <label class="check" for="f-stock"><input id="f-stock" type="checkbox"> Doar în stoc confirmat</label>
+      </div>
+      <div class="chips" id="store-chips" aria-label="Filtrează după magazin"></div>
+      <div class="offers" id="offers"></div>
+      <p class="note">Catalog de probă: prețuri citite de pe site-urile magazinelor și din comparatoare pe 18–19 dec. 2026. Se pot schimba oricând; „de la” înseamnă că prețul depinde de magazinul din zona ta. Costul livrării îl stabilește fiecare magazin; apare doar unde l-am văzut afișat.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.narrow{max-width:720px;margin:0 auto}
+.narrow h1{font-size:26px;margin-bottom:12px}
+.group{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.group-h{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg);font-weight:600}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.line small{display:block;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.qty .rm{width:auto;padding:0 10px;color:var(--bad)}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:800 22px/1.2 var(--display);margin:16px 0}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap}
+.form{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:14px 0}
+.form .field{font-size:14px}.form .field input{width:100%;min-height:44px}
+.form .wide{grid-column:1/-1}
+@media (max-width:520px){.form{grid-template-columns:1fr}}
+.banner{border-left:4px solid var(--warn);background:var(--surface);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+</style>
+<section id="view-cart" class="narrow" hidden>
+  <h1>Coșul tău</h1>
+  <div id="cart-body"></div>
+</section>
+
+<section id="view-checkout" class="narrow" hidden>
+  <h1>Finalizare comandă</h1>
+  <p class="banner">Prototip: comanda se salvează aici și se împarte pe magazine. Trimiterea automată către magazin și plata vor funcționa după ce magazinele devin parteneri. Nu se cer date de card.</p>
+  <div id="ck-summary"></div>
+  <form id="ck-form" novalidate>
+    <div class="form">
+      <div class="field"><label for="ck-name">Nume și prenume</label><input id="ck-name" autocomplete="name" required></div>
+      <div class="field"><label for="ck-phone">Telefon</label><input id="ck-phone" type="tel" autocomplete="tel" required></div>
+      <div class="field wide"><label for="ck-email">Email</label><input id="ck-email" type="email" autocomplete="email" required></div>
+      <div class="field wide"><label for="ck-addr">Adresă de livrare</label><input id="ck-addr" autocomplete="street-address" required></div>
+      <div class="field"><label for="ck-city">Localitate</label><input id="ck-city" autocomplete="address-level2" required></div>
+      <div class="field"><label for="ck-county">Județ</label><input id="ck-county" autocomplete="address-level1" required></div>
+    </div>
+    <p class="err" id="ck-err" role="alert"></p>
+    <div class="rowbtns">
+      <button type="button" class="btn" data-act="cart">Înapoi la coș</button>
+      <button type="submit" class="btn primary">Plasează comanda</button>
+    </div>
+  </form>
+</section>
+
+<section id="view-done" class="narrow" hidden>
+  <h1>Comandă înregistrată</h1>
+  <div id="done-body"></div>
+</section>
+</main>
+
+<script>
+const STORES={
+  auchan:{name:'Auchan',type:'Hipermarket online'},
+  carrefour:{name:'Carrefour',type:'Hipermarket online'},
+  bringo:{name:'Bringo (Carrefour Market)',type:'Livrare rapidă'},
+  freshful:{name:'Freshful',type:'Supermarket online'},
+  foodstation:{name:'Foodstation',type:'Magazin online'},
+  trada:{name:'Trada',type:'Marketplace'},
+  promomix:{name:'Promomix',type:'Magazin online'},
+  paco:{name:'Paco Supermarkets',type:'Supermarket online'},
+  mca:{name:'MCA Nonstop',type:'Magazin online'},
+  triton:{name:'Triton Market',type:'Magazin online'},
+  campina:{name:'Livrări Câmpina',type:'Livrare locală'},
+  plai:{name:'Plai Cash&Carry',type:'Cash & carry'},
+  itarena:{name:'ITarena',type:'Electronice'},etel:{name:'Etel',type:'Electronice'},istyle:{name:'iSTYLE',type:'Electronice'},
+  wannder:{name:'Wannder',type:'Electronice'},itgalaxy:{name:'ITGalaxy',type:'Electronice'},itfashion:{name:'IT-Fashion',type:'Electronice'},
+  prostore:{name:'Prostore',type:'Electronice'},flanco:{name:'Flanco',type:'Electronice'},badabum:{name:'Badabum',type:'Magazin online'},
+  magazincafea:{name:'MagazinCafea',type:'Magazin de cafea'},cafeo:{name:'Cafeo',type:'Magazin de cafea'},kfea:{name:'Kfea',type:'Magazin de cafea'},
+  emag:{name:'eMAG Marketplace',type:'Marketplace'},siaitalia:{name:'Sia Italia',type:'Magazin italian'},casaitalia:{name:'Alimentari Casa Italia',type:'Magazin italian'},ruditur:{name:'Ruditur',type:'Magazin online'},supermercato:{name:'Supermercato',type:'Magazin italian'},italianshops:{name:'Italian Shops',type:'Magazin italian'},capsuleria:{name:'Capsuleria',type:'Magazin online'},esell:{name:'eSell',type:'Magazin online'},spt:{name:'Supermarket pentru tine',type:'Supermarket online'},
+  wpg:{name:'WPG',type:'Distribuitor'},aromecafea:{name:'Arome Cafea',type:'Magazin de cafea'},mycoffee:{name:'MyCoffee',type:'Magazin de cafea'}
+};
+// stock: in = confirmat pe site, unk = neafișat, out = stoc epuizat
+const PRODUCTS=[
+ {id:'bueno43',cat:'Dulciuri',name:'Kinder Bueno',pack:'43 g',g:43,offers:[
+  {s:'bringo',p:3.55,from:1,stock:'unk',url:'https://www.bringo.ro/ro/stores/carrefour-market/batoane-13/products/123953-ro/125597'},
+  {s:'foodstation',p:3.99,stock:'unk',url:'https://foodstation.ro/p/kinder-bueno-43g/'},
+  {s:'auchan',p:4.49,stock:'in',url:'https://www.auchan.ro/baton-napolitana-kinder-bueno-43g/p'},
+  {s:'carrefour',p:4.99,stock:'unk',url:'https://carrefour.ro/produse/19-11004553'}]},
+ {id:'surprise20',cat:'Dulciuri',name:'Kinder Surprise',pack:'ou 20 g',g:20,offers:[
+  {s:'bringo',p:4.59,from:1,stock:'unk',url:'https://www.bringo.ro/ro/stores/carrefour-market/tablete-29/products/115346-ro/116977'},
+  {s:'auchan',p:4.99,stock:'in',url:'https://www.auchan.ro/ou-de-ciocolata-kinder-surprise-roz-20-g/p'},
+  {s:'trada',p:6.39,stock:'unk',url:'https://www.trada.ro/ou-de-ciocolata-cu-surprize-kinder-surprise-20-g-104068.html'}]},
+ {id:'joy20',cat:'Dulciuri',name:'Kinder Joy',pack:'ou 20 g',g:20,offers:[
+  {s:'auchan',p:6.49,stock:'in',url:'https://www.auchan.ro/kinder'},
+  {s:'carrefour',p:6.99,stock:'unk',url:'https://carrefour.ro/produse/19-11008247'}]},
+ {id:'choc100',cat:'Dulciuri',name:'Kinder Chocolate',pack:'8 batoane, 100 g',g:100,offers:[
+  {s:'promomix',p:6.49,stock:'unk',url:'https://desert.compari.ro/ferrero/kinder-ciocolata-t8-100g-p1126138474/'},
+  {s:'auchan',p:7.99,stock:'in',url:'https://www.auchan.ro/ciocolata-kinder-8-bucati-100-g/p'},
+  {s:'paco',p:8.99,stock:'unk',url:'https://pacomarket.ro/product/kinder-chocolate-100g/'}]},
+ {id:'country',cat:'Dulciuri',name:'Kinder Country',pack:'23,5 g',g:23.5,offers:[
+  {s:'auchan',p:2.79,stock:'in',url:'https://www.auchan.ro/ciocolata-kinder-country-24g/p'},
+  {s:'campina',p:2.80,stock:'out',url:'https://livraricampina.ro/products/02363'},
+  {s:'mca',p:2.98,stock:'in',url:'https://www.mcanonstop.ro/ciocolata/kinder-country-23-5g-40084176.html'},
+  {s:'triton',p:2.99,stock:'out',url:'https://tritonmarket.ro/dulciuri/1664-kinder-country-235-g'},
+  {s:'carrefour',p:3.39,stock:'unk',url:'https://carrefour.ro/produse/19-11009681'},
+  {s:'bringo',p:3.39,from:1,stock:'unk',url:'https://www.bringo.ro/ro/stores/carrefour-market/batoane-13/products/130223-ro/131872'}]},
+ {id:'bueno215',cat:'Dulciuri',name:'Kinder Bueno',pack:'5 × 43 g, 215 g',g:215,offers:[
+  {s:'bringo',p:19.80,from:1,stock:'unk',url:'https://www.bringo.ro/ro/stores/carrefour-market/batoane-13/products/309361-ro/306594'},
+  {s:'auchan',p:20.61,stock:'unk',url:'https://www.auchan.ro/batoane?map=ft'}]},
+ {id:'pingui4',cat:'Dulciuri',name:'Kinder Pingui',pack:'4 × 30 g',g:120,offers:[
+  {s:'auchan',p:12.20,stock:'in',url:'https://www.auchan.ro/kinder'},
+  {s:'freshful',p:12.99,stock:'unk',url:'https://www.freshful.ro/p/100032525-kinder-prajitura-cu-lapte-pingui-30g'}]},
+ {id:'pingui1',cat:'Dulciuri',name:'Kinder Pingui',pack:'30 g',g:30,offers:[
+  {s:'freshful',p:2.57,stock:'out',url:'https://www.freshful.ro/p/100032525-kinder-prajitura-cu-lapte-pingui-30g'}]},
+ {id:'buenowhite',cat:'Dulciuri',name:'Kinder Bueno White',pack:'39 g',g:39,offers:[
+  {s:'auchan',p:4.30,stock:'unk',url:'https://www.pricy.ro/ProductUrlId/napolitana-cu-ciocolata-alba-kinder-bueno-white--39-g--kinder-34106ACEBB07A8C1099531EBC7AFF6AE'}]},
+ {id:'choc50',cat:'Dulciuri',name:'Kinder Chocolate',pack:'4 batoane, 50 g',g:50,offers:[
+  {s:'auchan',p:4.79,stock:'unk',url:'https://www.auchan.ro/kinder'}]},
+ {id:'choc300',cat:'Dulciuri',name:'Kinder Chocolate',pack:'24 batoane, 300 g',g:300,offers:[
+  {s:'auchan',p:21.49,stock:'in',url:'https://www.auchan.ro/dulciuri%20kinder'}]},
+ {id:'maxi100',cat:'Dulciuri',name:'Kinder Surprise Maxi',pack:'ou 100 g',g:100,offers:[
+  {s:'auchan',p:26.99,stock:'unk',url:'https://www.auchan.ro/kinder%20surprise'}]},
+ {id:'hippo',cat:'Dulciuri',name:'Kinder Happy Hippo Alune',pack:'20,7 g',g:20.7,offers:[
+  {s:'carrefour',p:3.29,stock:'unk',url:'https://www.pricy.ro/ProductUrlId/kinder-happy-hippo-hazelnut--20-7g-44DEBC191469D1C1ED904D4E1FCA4316'}]},
+ {id:'maxi21',cat:'Dulciuri',name:'Kinder Maxi',pack:'21 g',g:21,offers:[
+  {s:'plai',p:2.29,stock:'unk',url:'https://www.pricy.ro/ProductUrlId/kinder-maxi-choco-21gr-884CEBC62D531D80432AE8E145004699'}]},
+ {id:'panecioc',cat:'Dulciuri',name:'Kinder Pan e Cioc',pack:'10 × 29 g, 290 g',g:290,offers:[
+  {s:'siaitalia',p:23.99,stock:'in',url:'https://www.magazinsiaitalia.ro/magazin/briose-kinder-pane-cioc-290gr/'},
+  {s:'ruditur',p:24.50,stock:'out',url:'https://www.ruditur.ro/produse-alimentare/kinder-pane-cioc-briose-290gr.html'},
+  {s:'casaitalia',p:28.90,stock:'unk',url:'https://alimentaricasaitalia.ro/it/products/kinder-panecioc-10buc-290g'},
+  {s:'emag',p:30.86,ship:25,stock:'unk',url:'https://www.emag.ro/search/kinder+pan+e+cioc'}]},
+ {id:'brioss',cat:'Dulciuri',name:'Kinder Brioss',pack:'cu lapte, 10 × 27 g, 270 g',g:270,offers:[
+  {s:'supermercato',p:24.00,ship:25,stock:'in',url:'https://www.supermercato.ro/prajituri-napolitate-cornuri-italiene/prajitura-kinder-10-brioss-cu-lapte-270g.html'},
+  {s:'casaitalia',p:23.90,stock:'unk',url:'https://www.alimentaricasaitalia.ro/produs/kinder-brioss-prajitura-cu-lapte-10buc-270g/'},
+  {s:'ruditur',p:24.50,stock:'unk',url:'https://www.ruditur.ro/produse-alimentare/kinder-brioss-cu-lapte-x10-270gr.html'},
+  {s:'esell',p:25.32,stock:'out',url:'https://esell.ro/produs/prajituri-kinder-brioss-lapte-10buc-270g/'},
+  {s:'italianshops',p:26.62,stock:'unk',url:'https://www.italianshops.ro/prajituri-kinder-brioss-lapte-10buc-270g/'},
+  {s:'capsuleria',p:32.90,stock:'unk',url:'https://www.capsuleria.ro/bacanie/prajitura-kinder-brioss-10-x-27-g.html'}]},
+ {id:'delice39',cat:'Dulciuri',name:'Kinder Delice',pack:'39 g',g:39,offers:[
+  {s:'auchan',p:2.89,stock:'unk',url:'https://www.auchan.ro/kinder-delice-39g/p'},
+  {s:'campina',p:3.20,stock:'unk',url:'https://livraricampina.ro/products/52818'}]},
+ {id:'delice10',cat:'Dulciuri',name:'Kinder Delice',pack:'10 × 39 g, 390 g',g:390,offers:[
+  {s:'carrefour',p:28.00,stock:'unk',url:'https://carrefour.ro/produse/prajitura-cu-lapte-si-cacao-kinder-delice-10buc-x-39g-19-14006873'}]},
+ {id:'cards',cat:'Dulciuri',name:'Kinder Cards',pack:'5 × 2 buc, 128 g',g:128,offers:[
+  {s:'spt',p:15.81,stock:'unk',url:'https://supermarketpentrutine.ro/kinder-cards-128g/3847.htm'}]},
+ {id:'schokobons',cat:'Dulciuri',name:'Kinder Schoko-Bons',pack:'125 g',g:125,offers:[
+  {s:'spt',p:17.38,stock:'unk',url:'https://supermarketpentrutine.ro/kinder-schoko-bons-125g/3811.htm'}]},
+ {id:'nutella400',cat:'Alimente',name:'Nutella',pack:'borcan 400 g',g:400,offers:[
+  {s:'carrefour',p:19.29,stock:'unk',url:'https://carrefour.ro/produse/crema-tartinabila-de-alune-de-padure-cu-cacao-nutella-400g-19-11004488'},
+  {s:'freshful',p:19.99,stock:'unk',url:'https://www.freshful.ro/p/100038405-nutella-crema-de-alune-de-padure-cu-cacao-400g'},
+  {s:'auchan',p:20.99,stock:'in',url:'https://www.auchan.ro/nutella'}]},
+ {id:'pampers4',cat:'Copii',name:'Pampers Premium Care nr. 4',pack:'9–14 kg, 68 buc',pcs:68,offers:[
+  {s:'carrefour',p:94.90,stock:'unk',url:'https://carrefour.ro/produse/scutece-pampers-premium-care-nr-4-9-14-kg-68-bucati-19-11504476'},
+  {s:'auchan',p:97.39,stock:'in',url:'https://www.auchan.ro/pampers'}]},
+ {id:'airpods4',cat:'Electronice',name:'Apple AirPods 4',pack:'USB-C, MXP63ZM/A',offers:[
+  {s:'itarena',p:642.67,stock:'unk',url:'https://www.price.ro/preturi-apple-airpods-4-4691210'},
+  {s:'etel',p:649.00,stock:'unk',url:'https://www.price.ro/preturi-apple-airpods-4-4691210'},
+  {s:'istyle',p:649.99,stock:'unk',url:'https://www.compari.ro/microfoane-si-casti-c3109/apple/airpods-4-gen-mxp63zm-a-p1123712293/'},
+  {s:'wannder',p:679.00,stock:'in',url:'https://www.compari.ro/microfoane-si-casti-c3109/apple/airpods-4-gen-mxp63zm-a-p1123712293/'},
+  {s:'itgalaxy',p:694.99,stock:'unk',url:'https://www.compari.ro/microfoane-si-casti-c3109/apple/airpods-4-gen-mxp63zm-a-p1123712293/'},
+  {s:'itfashion',p:721.25,stock:'unk',url:'https://www.price.ro/preturi-apple-airpods-4-4691210'},
+  {s:'prostore',p:739.60,stock:'unk',url:'https://www.price.ro/preturi-apple-airpods-4-4691210'}]},
+ {id:'lavazzaoro',cat:'Cafea',name:'Lavazza Qualità Oro',pack:'boabe, 1 kg',g:1000,offers:[
+  {s:'wpg',p:92.73,stock:'out',url:'https://wpg.ro/cafea/cafea-boabe/lavazza-qualita-oro-1kg'},
+  {s:'cafeo',p:97.39,stock:'unk',url:'https://cafeo.ro/cafea/cafea-boabe/lavazza/lavazza-qualita-oro-boabe.html'},
+  {s:'kfea',p:97.49,stock:'in',url:'https://www.pricy.ro/ProductUrlId/cafea-boabe-lavazza-qualita-oro-1kg-0D56B4E898F9E4A7CBD5465209D994CD'},
+  {s:'magazincafea',p:100.89,stock:'unk',url:'https://www.magazincafea.ro/cafea/lavazza-qualita-oro-cafea-boabe-1-kg.html'},
+  {s:'badabum',p:118.02,stock:'unk',url:'https://www.badabum.ro/cafea/lavazza/308203-cafea-boabe-lavazza-qualita-oro-1kg/'},
+  {s:'aromecafea',p:120.00,stock:'unk',url:'https://aromecafea.ro/cafea-boabe-lavazza-qualita-oro-1-kg'},
+  {s:'mycoffee',p:125.00,stock:'in',url:'https://www.mycoffee.ro/lavazza-qualita-oro-boabe-1kg'},
+  {s:'carrefour',p:129.69,stock:'in',url:'https://www.pricy.ro/ProductUrlId/cafea-boabe-lavazza-qualita-oro-1kg-0D56B4E898F9E4A7CBD5465209D994CD'},
+  {s:'flanco',p:129.99,stock:'in',url:'https://www.pricy.ro/ProductUrlId/cafea-boabe-lavazza-qualita-oro-1kg-0D56B4E898F9E4A7CBD5465209D994CD'}]}
+];
+const unit=(p,price)=>p.g?{v:price/p.g*1000,l:'/kg'}:p.pcs?{v:price/p.pcs,l:'/buc'}:null;
+const STOCK={in:['În stoc','in',0],unk:['Stoc neconfirmat','unk',1],out:['Stoc epuizat','out',2]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lei=n=>n.toFixed(2).replace('.',',')+' lei';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const when=t=>new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const prod=id=>PRODUCTS.find(p=>p.id===id);
+const minPrice=p=>Math.min(...p.offers.map(o=>o.p));
+
+let S={view:'search',q:'',cat:'',pid:'bueno43',psort:'min',sort:'price',dir:1,max:'',onlyStock:false,off:[],cart:[],order:null,form:{}};
+
+function load(){try{const c=JSON.parse(localStorage.getItem('rafturi.cart')||'[]');if(Array.isArray(c))S.cart=c.filter(i=>prod(i.pid)&&STORES[i.s])}catch(e){}}
+function save(){try{localStorage.setItem('rafturi.cart',JSON.stringify(S.cart))}catch(e){}}
+
+/* ---------- Motor de căutare: diacritice, greșeli de tastare, prefixe, cuvinte lipite, sinonime, filtre de preț ---------- */
+const STOP=new Set('e si sau cu de la din pentru pe in un o a al ale lui lei ron buc bucati g gr kg ml l x'.split(' '));
+const TAGS={bueno43:'ferrero napolitana baton ciocolata alune lapte',surprise20:'ferrero ou oua ciocolata jucarie surpriza',joy20:'ferrero ou oua jucarie crema surpriza',choc100:'ferrero ciocolata batoane lapte',country:'ferrero baton cereale ciocolata',bueno215:'ferrero napolitana batoane ciocolata alune pachet',pingui4:'ferrero prajitura biscuit lapte ciocolata',pingui1:'ferrero prajitura biscuit lapte ciocolata',buenowhite:'ferrero napolitana ciocolata alba alune',choc50:'ferrero ciocolata batoane lapte',choc300:'ferrero ciocolata batoane lapte pachet',maxi100:'ferrero ou oua mare ciocolata jucarie surpriza',hippo:'ferrero napolitana alune ciocolata',maxi21:'ferrero baton ciocolata lapte',nutella400:'ferrero crema tartinabila alune cacao ciocolata',pampers4:'scutece bebelusi bebe copii',airpods4:'apple casti wireless bluetooth',lavazzaoro:'cafea boabe espresso arabica',panecioc:'ferrero prajitura prajituri briosa briose paine pandispan ciocolata fulgi mic dejun merendina gustare',brioss:'ferrero prajitura prajituri briosa briose pandispan lapte mic dejun merendina gustare',delice39:'ferrero prajitura cacao lapte gustare',delice10:'ferrero prajitura prajituri cacao lapte pachet',cards:'ferrero napolitana biscuiti cacao lapte',schokobons:'ferrero bomboane praline ciocolata alune lapte'};
+const ALIAS={panecioc:'panecioc pan cioc pane cioc pan e ciok',schokobons:'schokobons choco bons',hippo:'happyhippo',buenowhite:'buenowhite',choc100:'kinderchocolate',choc50:'kinderchocolate',choc300:'kinderchocolate'};
+const cmp=s=>norm(s).replace(/[^a-z0-9]/g,'');
+// chei compacte de nume: cu și fără marcă, plus aliasuri (pentru „pane cioc”, „panecioc”, „kinderbueno”)
+const KEYS=Object.fromEntries(PRODUCTS.map(p=>{const w=norm(p.name).split(/\s+/);const k=new Set([cmp(p.name),cmp(w.slice(1).join(''))]);(ALIAS[p.id]||'').split(' ').forEach(a=>a&&k.add(cmp(a)));return [p.id,[...k].filter(x=>x.length>=4)]}));
+const stem=t=>{if(t.length<5||/\d/.test(t))return t;for(const s of ['urilor','urile','ilor','elor','ului','uri','ele','ile','lor','ul','le','a','e','i','u'])if(t.endsWith(s)&&t.length-s.length>=4)return t.slice(0,-s.length);return t};
+const toks=s=>norm(String(s)).replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2').split(/[^a-z0-9]+/).filter(Boolean);
+const DISP={};const IDX=PRODUCTS.map(p=>{const f={};const add=(s,w)=>toks(s).forEach(t=>{if(STOP.has(t))return;for(const x of new Set([t,stem(t)])){f[x]=Math.max(f[x]||0,w);DISP[x]=DISP[x]||t}});add(p.name,3);add(ALIAS[p.id]||'',2.5);add(TAGS[p.id]||'',2);add(p.cat,1.5);add(p.pack,1);p.offers.forEach(o=>add(STORES[o.s].name,.8));return {p,f}});
+const DF={};IDX.forEach(({f})=>Object.keys(f).forEach(t=>DF[t]=(DF[t]||0)+1));
+const VOCAB=Object.keys(DF);
+const phon=t=>t.replace(/ph/g,'f').replace(/th/g,'t').replace(/ck/g,'k').replace(/c(?![ei])/g,'k').replace(/w/g,'v').replace(/y/g,'i').replace(/q/g,'k').replace(/(.)\1+/g,'$1');
+const PHON={};VOCAB.forEach(t=>{if(t.length>=3&&!/\d/.test(t))(PHON[phon(t)]??=[]).push(t)});
+const idf=t=>Math.log(1+PRODUCTS.length/DF[t]);
+function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i]}for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++){let lo=1e9;for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v;if(v<lo)lo=v}if(lo>max)return max+1}return d[m][n]}
+const maxEd=n=>n<4?0:n<7?1:2;
+const EXM=new Map();
+function expand(q){
+  if(EXM.has(q))return EXM.get(q);
+  const out=new Map(),FZ=new Set(),put=(t,s,z)=>{if(s>(out.get(t)||0)){out.set(t,s);z?FZ.add(t):FZ.delete(t)}},qs=stem(q),num=/^\d+$/.test(q),e=maxEd(q.length);
+  for(const t of VOCAB){
+    if(t===q||t===qs){put(t,1);continue}
+    if(num)continue;
+    if(q.length>=2&&t.startsWith(q)){put(t,.9-Math.min(.2,(t.length-q.length)*.02));continue}
+    if(e&&!/\d/.test(t)){const d=dist(q,t,e);if(d<=e){put(t,.78-.12*(d-1),1);continue}
+      if(q.length>=4&&t.length>q.length&&dist(q,t.slice(0,q.length),1)<=1)put(t,.62,1)}
+  }
+  if(q.length>=3&&!num)(PHON[phon(q)]||[]).forEach(t=>put(t,.86));
+  const r=[...out].map(([t,s])=>({t,s,z:FZ.has(t)})).sort((a,b)=>b.s-a.s||DF[b.t]-DF[a.t]).slice(0,12);EXM.set(q,r);return r;
+}
+function split(q){
+  const n=q.length,best=Array(n+1).fill(null),better=(a,b)=>!b||a.cov>b.cov||(a.cov===b.cov&&a.parts.length<b.parts.length);
+  best[0]={cov:0,parts:[],miss:''};
+  for(let i=0;i<n;i++){const B=best[i];if(!B)continue;
+    const sk={cov:B.cov,parts:B.parts,miss:B.miss+q[i]};if(better(sk,best[i+1]))best[i+1]=sk;
+    for(let j=i+2;j<=n;j++){const pc=q.slice(i,j);if(STOP.has(pc))continue;
+      if(DF[pc]||(pc.length>=3&&VOCAB.some(t=>t.startsWith(pc)))){const c={cov:B.cov+pc.length,parts:[...B.parts,pc],miss:B.miss};if(better(c,best[j]))best[j]=c}}}
+  return best[n];
+}
+function parseQ(raw){
+  let s=' '+norm(raw)+' ',max=null,min=null;const num=n=>parseFloat(n.replace(',','.'));
+  s=s.replace(/\s(?:sub|pana la|maxim|max|<)\s*(\d+(?:[.,]\d+)?)\s*(?:lei|ron)?(?=\s)/g,(_,n)=>{max=num(n);return ' '});
+  s=s.replace(/\s(?:peste|minim|min|>)\s*(\d+(?:[.,]\d+)?)\s*(?:lei|ron)?(?=\s)/g,(_,n)=>{min=num(n);return ' '});
+  s=s.replace(/\sieftin\w*/g,' ');
+  return {words:[...new Set(toks(s).filter(t=>!STOP.has(t)))],max,min,qc:cmp(s)};
+}
+let SC={k:null};
+function search(){
+  const key=S.q+'|'+S.cat+'|'+S.psort;if(SC.k===key)return SC.r;
+  const {words,max,min,qc}=parseQ(S.q),qs=[],fix={};let missing=[];
+  // potrivire pe numele întreg al produsului, indiferent de spații: „pane cioc”, „panecioc”, „kinder pan e cioc”, cu 1–2 greșeli
+  const PH={};
+  if(qc.length>=4)for(const p of PRODUCTS){let L=0,exact=false;for(const k of KEYS[p.id]){
+    if(qc===k||(k.length>=5&&qc.includes(k))){if(k.length>L){L=k.length;exact=exact||qc.endsWith(k)||qc.includes(k)}}
+    else if(qc.length>=5&&!DF[qc]&&k.startsWith(qc)&&qc.length>=k.length*.6)L=Math.max(L,qc.length);
+    else if(!DF[qc]&&k.length>=6&&dist(qc,k,maxEd(k.length)-(k.length<10?0:0))<=maxEd(k.length))L=Math.max(L,k.length-1);
+  }if(L)PH[p.id]=L}
+  for(const w of words){
+    const ex=expand(w);
+    if((!ex.length||ex[0].s<.75)&&w.length>=6){const sp=split(w);if(sp&&sp.cov>=w.length*.6){const parts=[...new Set(sp.parts)];parts.forEach(p=>qs.push({w:p,ex:expand(p)}));if(sp.miss.length>=2)missing.push(sp.miss);fix[w]=[...new Set(parts.map(p=>DISP[expand(p)[0]?.t]||p))].join(' ');continue}}
+    if(!ex.length){missing.push(w);continue}
+    if(ex[0].s<.8)fix[w]=DISP[ex[0].t]||ex[0].t;
+    qs.push({w,ex});
+  }
+  qs.forEach(q=>q.real=q.ex.some(x=>!x.z));
+  const res=[];
+  for(const {p,f} of IDX){
+    let sc=0,hit=0;const terms=[];
+    for(const q of qs){let b=0,bt=null;for(const {t,s,z} of q.ex)if(f[t]&&!(z&&q.real)){const v=s*f[t]*idf(t)*(z&&t!==q.ex[0].t?.6:1);if(v>b){b=v;bt=t}}if(b){sc+=b;hit++;terms.push(bt)}}
+    const m=minPrice(p);
+    if((max!=null&&m>max)||(min!=null&&m<min))continue;
+    if(!PH[p.id]&&(qs.length?!hit:missing.length))continue;
+    const ph=PH[p.id]||0;
+    if(ph){res.push({p,sc:sc+20+ph,cov:1,terms:[...new Set([...terms,...toks(p.name).filter(t=>!STOP.has(t))])],ph});continue}
+    res.push({p,sc,cov:qs.length?hit/qs.length:1,terms,ph:0});
+  }
+  const anyPh=res.some(r=>r.ph);
+  if(anyPh){missing=[];for(const w in fix)delete fix[w]}
+  const topCov=Math.max(0,...res.map(r=>r.cov)),full=res.filter(r=>r.cov===1),pool=full.length?full:res.filter(r=>r.cov===topCov),partial=!full.length&&res.length>0&&qs.length>1;
+  if(partial){const hitW=new Set();pool.forEach(r=>qs.forEach(q=>{if(q.ex.some(({t,z})=>!(z&&q.real)&&r.terms.includes(t)))hitW.add(q.w)}));qs.forEach(q=>{if(!hitW.has(q.w)&&!missing.includes(q.w))missing.push(q.w);delete fix[q.w]})}
+  pool.sort((a,b)=>b.ph-a.ph||b.cov-a.cov||b.sc-a.sc);
+  const counts={};pool.forEach(r=>counts[r.p.cat]=(counts[r.p.cat]||0)+1);
+  const k=S.psort,mp=minPrice;
+  const list=pool.filter(r=>!S.cat||r.p.cat===S.cat).sort((a,b)=>b.ph-a.ph||b.cov-a.cov||(k==='rel'?b.sc-a.sc:k==='name'?(a.p.name+a.p.pack).localeCompare(b.p.name+b.p.pack,'ro'):k==='stores'?b.p.offers.length-a.p.offers.length||mp(a.p)-mp(b.p):mp(a.p)-mp(b.p)));
+  const terms={};pool.forEach(r=>terms[r.p.id]=r.terms);
+  const top=pool[0];let corrected=anyPh&&top.ph&&!KEYS[top.p.id].some(k=>qc===k||(qc.includes(k)&&k.length>=qc.length*.6)||k.startsWith(qc))?top.p.name:'';
+  if(!corrected)corrected=Object.keys(fix).length?words.filter(w=>fix[w]||!missing.includes(w)).map(w=>fix[w]??w).join(' '):'';
+  const r={list:list.map(x=>x.p),ranked:pool,terms,counts,total:pool.length,active:!!(words.length||max!=null||min!=null),missing,partial,corrected,max,min,weak:!anyPh&&(partial||missing.length>0)};
+  SC={k:key,r};return r;
+}
+function hl(text,terms){if(!terms||!terms.length)return esc(text);return String(text).split(/(\s+)/).map(w=>{const n=norm(w).replace(/[^a-z0-9]/g,'');return n&&terms.some(t=>n===t||stem(n)===t||(t.length>=3&&n.startsWith(t)))?'<mark>'+esc(w)+'</mark>':esc(w)}).join('')}
+const WEB=[['eMAG',q=>'https://www.emag.ro/search/'+encodeURIComponent(q).replace(/%20/g,'+')],['Carrefour',q=>'https://carrefour.ro/catalogsearch/result/?q='+encodeURIComponent(q)],['Auchan',q=>'https://www.auchan.ro/'+encodeURIComponent(q)+'?_q='+encodeURIComponent(q)+'&map=ft'],['Mega Image',q=>'https://www.mega-image.ro/search?q='+encodeURIComponent(q)],['Google Shopping',q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)]];
+const webHTML=lead=>{const q=S.q.trim();if(!q)return '';return `<p class="muted" style="margin:0">${lead} ${WEB.map(([n,u])=>`<a href="${esc(u(q))}" target="_blank" rel="noopener">${n} ↗</a>`).join(' · ')}</p>`};
+const POP=['kinder bueno','kinder pan e cioc','nutella','cafea boabe','scutece','airpods','dulciuri sub 5 lei'];
+const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function addRecent(q){q=String(q).trim();if(q.length<2)return;const r=ls('rafturi.recent',[]).filter(x=>norm(x)!==norm(q));r.unshift(q);lset('rafturi.recent',r.slice(0,6))}
+function addWanted(q){if(!q)return;const w=ls('rafturi.wanted',[]);if(!w.some(x=>norm(x.q)===norm(q)))w.push({q,at:Date.now()});lset('rafturi.wanted',w)}
+const wantBtn=()=>{const q=S.q.trim();if(!q)return '';return ls('rafturi.wanted',[]).some(x=>norm(x.q)===norm(q))?`<span class="muted">Am notat cererea pentru „${esc(q)}”.</span>`:`<button class="linkbtn" data-act="want">Vreau să găsesc „${esc(q)}” aici</button>`};
+function infoHTML(R){
+  const o=[];
+  if(R.corrected)o.push(`<p>Rezultate pentru <b>${esc(R.corrected)}</b> · ai scris „${esc(S.q.trim())}”</p>`);
+  if(R.max!=null||R.min!=null)o.push(`<p class="muted">Filtru de preț din căutare: ${R.min!=null?'peste '+lei(R.min):''}${R.min!=null&&R.max!=null?' și ':''}${R.max!=null?'sub '+lei(R.max):''}</p>`);
+  if(R.missing.length&&R.list.length)o.push(`<p>Nu avem încă nimic pentru „${esc(R.missing.join(' '))}”, așa că îți arătăm cele mai apropiate produse. ${wantBtn()}</p>`);
+  if(R.weak&&R.list.length)o.push(webHTML('Caută exact „'+esc(S.q.trim())+'” direct în magazine:'));
+  if(R.partial)o.push('<p class="muted">Niciun produs nu se potrivește cu toate cuvintele; acestea se potrivesc parțial.</p>');
+  return o.join('');
+}
+function emptyHTML(R){
+  return `<div class="empty"><p style="margin:0 0 8px">Nu am găsit „${esc(S.q.trim())}”${S.cat?' în '+esc(S.cat):''}.</p>${S.cat&&R.total?`<p><button class="linkbtn" data-act="cat" data-c="">Arată ${R.total} rezultate din toate categoriile</button></p>`:''}<p style="margin:0 0 10px">Catalogul de probă are deocamdată ${PRODUCTS.length} produse. ${wantBtn()}</p><div style="margin:0 0 12px">${webHTML('Caută direct în magazine:')}</div><div class="chips" style="justify-content:center;margin:0">${POP.map(x=>`<button class="chip" data-act="q" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+}
+let SG=[],sgi=-1;
+function renderSugg(){
+  const box=$('sugg'),inp=$('q');
+  if(document.activeElement!==inp||S.view!=='search'){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  const q=S.q.trim();SG=[];
+  if(!q){ls('rafturi.recent',[]).forEach(x=>SG.push({k:'q',q:x,h:'Căutări recente'}));POP.forEach(x=>SG.push({k:'q',q:x,h:'Căutări populare'}))}
+  else{const R=search();if(R.corrected)SG.push({k:'q',q:R.corrected,h:'Ai vrut să scrii'});R.ranked.slice(0,6).forEach(r=>SG.push({k:'p',id:r.p.id,terms:r.terms,h:R.weak?'Nu avem exact asta · produse apropiate':'Produse'}))}
+  sgi=-1;inp.removeAttribute('aria-activedescendant');
+  if(!SG.length){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  let last='';
+  box.innerHTML=SG.map((s,i)=>{const head=s.h!==last?`<div class="sg-h">${s.h}</div>`:'';last=s.h;
+    if(s.k==='q')return head+`<button type="button" class="sg" id="sg-${i}" role="option" aria-selected="false" data-i="${i}"><span>${esc(s.q)}</span><small>caută</small></button>`;
+    const p=prod(s.id);return head+`<button type="button" class="sg" id="sg-${i}" role="option" aria-selected="false" data-i="${i}"><span>${hl(p.name,s.terms)} <small>${esc(p.pack)}</small></span><small class="num">de la ${lei(minPrice(p))}</small></button>`}).join('');
+  box.style.top=matchMedia('(max-width:600px)').matches?(inp.getBoundingClientRect().bottom+6)+'px':'';
+  box.hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function pickSugg(i){
+  const s=SG[i];if(!s)return;
+  if(s.k==='q'){S.q=s.q;$('q').value=s.q;addRecent(s.q);S.off=[];render();renderSugg();return}
+  addRecent(S.q);S.pid=s.id;S.off=[];$('sugg').hidden=true;$('q').blur();render();
+  if(window.innerWidth<860)$('offer-panel').scrollIntoView({block:'start'});
+}
+function offersFor(p){
+  let list=p.offers.map(o=>({...o,id:p.id+':'+o.s,u:unit(p,o.p),st:STORES[o.s]}));
+  const max=parseFloat(String(S.max).replace(',','.'));
+  list=list.filter(o=>!S.off.includes(o.s)&&(!S.onlyStock||o.stock==='in')&&(isNaN(max)||o.p<=max));
+  const key={price:o=>o.p,total:o=>o.p+(o.ship||0),perKg:o=>o.u?o.u.v:Infinity,store:o=>o.st.name,stock:o=>STOCK[o.stock][2],type:o=>o.st.type}[S.sort];
+  return list.sort((a,b)=>{const x=key(a),y=key(b);const c=typeof x==='string'?x.localeCompare(y,'ro'):x-y;return (c||a.p-b.p)*(c?S.dir:1)});
+}
+function renderProducts(){
+  const R=search(),list=R.list;
+  if(!list.some(p=>p.id===S.pid))S.pid=list[0]?list[0].id:null;
+  $('p-count').textContent='('+list.length+')';
+  $('cats').innerHTML=['',...new Set(PRODUCTS.map(p=>p.cat))].map(c=>`<button class="chip" data-act="cat" data-c="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c||'Toate')}${R.active?` <span class="num" style="opacity:.7">${c?R.counts[c]||0:R.total}</span>`:''}</button>`).join('');
+  const inf=list.length?infoHTML(R):'';$('sinfo').innerHTML=inf;$('sinfo').hidden=!inf;
+  $('plist').innerHTML=list.length?list.map(p=>`<button class="prod" data-act="pick" data-id="${p.id}" aria-pressed="${p.id===S.pid}"><strong>${hl(p.name,R.terms[p.id])}</strong><small>${hl(p.pack,R.terms[p.id])}</small><small><span class="from num">de la ${lei(minPrice(p))}</span> · ${p.offers.length} ${p.offers.length===1?'magazin':'magazine'}</small></button>`).join(''):emptyHTML(R);
+}
+function showPicked(){const l=$('plist'),el=l.querySelector('[aria-pressed="true"]');if(el&&l.scrollWidth>l.clientWidth)l.scrollLeft=el.offsetLeft-l.offsetLeft}
+function renderOffers(){
+  const p=prod(S.pid);
+  $('offer-panel').hidden=!p;
+  if(!p)return;
+  $('o-title').textContent=p.name+', '+p.pack;
+  const list=offersFor(p);
+  $('o-sub').textContent=list.length+' din '+p.offers.length+' oferte afișate';
+  $('o-dir').textContent=S.dir===1?'↑ crescător':'↓ descrescător';
+  $('store-chips').innerHTML=p.offers.map(o=>`<button class="chip" data-act="store" data-s="${o.s}" aria-pressed="${!S.off.includes(o.s)}">${esc(STORES[o.s].name)}</button>`).join('');
+  const buyable=list.filter(o=>o.stock!=='out');
+  const best=buyable.length?Math.min(...buyable.map(o=>o.p)):null;
+  $('offers').innerHTML=list.length?list.map(o=>{
+    const isBest=o.stock!=='out'&&o.p===best;
+    const inCart=S.cart.find(i=>i.id===o.id);
+    return `<article class="offer${isBest?' best':''}">
+      <div><h3>${esc(o.st.name)}</h3><div class="type">${esc(o.st.type)}</div></div>
+      <div><div class="price num">${o.from?'<span class="perkg">de la </span>':''}${lei(o.p)}</div><div class="perkg num">${o.u?lei(o.u.v)+o.u.l:""}</div>${o.ship!=null?`<div class="perkg num">+${lei(o.ship)} livrare</div>`:''}</div>
+      <div class="acts"><div class="meta">${isBest?'<span class="pill top">Cel mai mic preț</span>':''}<span class="pill ${STOCK[o.stock][1]}">${STOCK[o.stock][0]}</span><a href="${esc(o.url)}" target="_blank" rel="noopener">Vezi la magazin ↗</a></div>
+      <button class="btn primary" data-act="add" data-id="${o.id}" ${o.stock==='out'?'disabled':''}>${o.stock==='out'?'Indisponibil':inCart?'În coș: '+inCart.qty+' · mai adaugă':'Adaugă în coș'}</button></div>
+    </article>`}).join(''):'<p class="empty">Nicio ofertă nu trece de filtre. Scoate o limită sau reactivează un magazin.</p>';
+}
+function groups(items){
+  const g={};items.forEach(i=>(g[i.s]=g[i.s]||[]).push(i));
+  return Object.entries(g).map(([s,its])=>({s,its,sub:its.reduce((t,i)=>t+i.price*i.qty,0)}));
+}
+const total=items=>items.reduce((t,i)=>t+i.price*i.qty,0);
+function groupHTML(g,editable){
+  return `<div class="group"><div class="group-h"><span>${esc(STORES[g.s].name)}</span><span class="num">${lei(g.sub)}</span></div>${g.its.map(i=>{const p=prod(i.pid);return `<div class="line"><div><strong>${esc(p.name)}, ${esc(p.pack)}</strong><small class="num">${lei(i.price)} / buc · preț ales la ${when(i.at)}</small></div>${editable?`<div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Scade cantitatea">−</button><span class="num">${i.qty}</span><button data-act="inc" data-id="${i.id}" aria-label="Crește cantitatea">+</button><button class="rm" data-act="rm" data-id="${i.id}">Șterge</button></div>`:`<div class="num">${i.qty} × ${lei(i.price)}</div>`}</div>`}).join('')}</div>`;
+}
+function renderCart(){
+  const n=S.cart.reduce((t,i)=>t+i.qty,0);
+  $('cart-count').textContent=n;
+  if(!S.cart.length){$('cart-body').innerHTML='<p class="empty">Coșul este gol.</p><p><button class="btn primary" data-act="home">Caută produse</button></p>';return}
+  const gs=groups(S.cart);
+  $('cart-body').innerHTML=gs.map(g=>groupHTML(g,true)).join('')+`<div class="total"><span>Total produse</span><span class="num">${lei(total(S.cart))}</span></div><p class="muted">${gs.length} ${gs.length===1?'magazin':'magazine'} · livrarea se adaugă de fiecare magazin.</p><div class="rowbtns"><button class="btn" data-act="home">Continuă căutarea</button><button class="btn primary" data-act="checkout">Spre finalizare</button></div>`;
+  $('ck-summary').innerHTML=gs.map(g=>groupHTML(g,false)).join('')+`<div class="total"><span>Total produse</span><span class="num">${lei(total(S.cart))}</span></div>`;
+}
+function renderDone(){
+  const o=S.order;if(!o){$('done-body').innerHTML='';return}
+  $('done-body').innerHTML=`<p>Comanda <strong>${esc(o.id)}</strong> din ${when(o.at)}, pentru ${esc(o.name)}. Total produse <strong class="num">${lei(total(o.items))}</strong>.</p><p class="banner">Magazinele de mai jos nu sunt încă parteneri, deci comanda nu a fost transmisă lor și nu s-a făcut nicio plată. Până atunci poți deschide produsul la fiecare magazin.</p>`+groups(o.items).map(g=>groupHTML(g,false)+`<p class="rowbtns" style="margin:-4px 0 16px">${g.its.map(i=>{const of=prod(i.pid).offers.find(x=>x.s===i.s);return `<a class="btn" href="${esc(of.url)}" target="_blank" rel="noopener">${esc(prod(i.pid).name)} la ${esc(STORES[g.s].name)} ↗</a>`}).join('')}</p>`).join('')+'<p><button class="btn primary" data-act="home">Comandă nouă</button></p>';
+}
+function render(){
+  ['search','cart','checkout','done'].forEach(v=>$('view-'+v).hidden=S.view!==v);
+  renderProducts();renderOffers();renderCart();renderDone();showPicked();
+}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='home')return go('search');
+  if(a==='cart')return go('cart');
+  if(a==='checkout')return S.cart.length&&go('checkout');
+  if(a==='pick'){S.pid=id;S.off=[];render();if(window.innerWidth<860)$('offer-panel').scrollIntoView({block:'start'});return}
+  if(a==='cat'){S.cat=b.dataset.c;S.off=[]}
+  if(a==='q'){S.q=b.dataset.q;$('q').value=S.q;S.off=[];addRecent(S.q)}
+  if(a==='want')addWanted(S.q.trim());
+  if(a==='dir'){S.dir=-S.dir}
+  if(a==='store'){const s=b.dataset.s;S.off=S.off.includes(s)?S.off.filter(x=>x!==s):[...S.off,s]}
+  if(a==='add'){
+    const [pid,s]=id.split(':');const of=prod(pid).offers.find(o=>o.s===s);
+    if(!of||of.stock==='out')return;
+    const it=S.cart.find(i=>i.id===id);
+    if(it)it.qty++;else S.cart.push({id,pid,s,price:of.p,at:Date.now(),qty:1});
+  }
+  const it=S.cart.find(i=>i.id===id);
+  if(a==='inc'&&it)it.qty++;
+  if(a==='dec'&&it){it.qty--;if(it.qty<1)S.cart=S.cart.filter(i=>i!==it)}
+  if(a==='rm')S.cart=S.cart.filter(i=>i.id!==id);
+  save();render();
+});
+const qi=$('q');
+qi.addEventListener('input',e=>{S.q=e.target.value;S.off=[];if(S.view!=='search')S.view='search';render();renderSugg()});
+qi.addEventListener('focus',renderSugg);
+qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi){$('sugg').hidden=true;qi.setAttribute('aria-expanded','false');if(S.q.trim()&&search().list.length)addRecent(S.q)}},180));
+qi.addEventListener('keydown',e=>{
+  const box=$('sugg');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.hidden)renderSugg();if(!SG.length)return;e.preventDefault();sgi=(sgi+(e.key==='ArrowDown'?1:-1)+SG.length)%SG.length;box.querySelectorAll('.sg').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.i==sgi)));$('sg-'+sgi)?.scrollIntoView({block:'nearest'});qi.setAttribute('aria-activedescendant','sg-'+sgi)}
+  else if(e.key==='Enter'){e.preventDefault();if(sgi>=0&&!box.hidden)pickSugg(sgi);else{addRecent(S.q);box.hidden=true;qi.blur()}}
+  else if(e.key==='Escape'){box.hidden=true;qi.setAttribute('aria-expanded','false')}
+});
+$('sugg').addEventListener('mousedown',e=>e.preventDefault());
+$('sugg').addEventListener('click',e=>{const x=e.target.closest('.sg');if(x)pickSugg(+x.dataset.i)});
+$('p-sort').addEventListener('change',e=>{S.psort=e.target.value;render()});
+$('o-sort').addEventListener('change',e=>{S.sort=e.target.value;render()});
+$('f-max').addEventListener('input',e=>{S.max=e.target.value;renderOffers()});
+$('f-stock').addEventListener('change',e=>{S.onlyStock=e.target.checked;renderOffers()});
+const FIELDS=['name','phone','email','addr','city','county'];
+FIELDS.forEach(f=>$('ck-'+f).addEventListener('input',e=>{S.form[f]=e.target.value}));
+$('ck-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v={};FIELDS.forEach(f=>v[f]=$('ck-'+f).value.trim());
+  const miss=FIELDS.find(f=>!v[f]);
+  if(miss){$('ck-err').textContent='Completează toate câmpurile, apoi încearcă din nou.';$('ck-'+miss).focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(v.email)){$('ck-err').textContent='Adresa de email nu pare corectă.';$('ck-email').focus();return}
+  if(!S.cart.length){$('ck-err').textContent='Coșul este gol.';return}
+  $('ck-err').textContent='';
+  S.order={id:'RF-'+Date.now().toString(36).toUpperCase(),at:Date.now(),name:v.name,items:S.cart.map(i=>({...i}))};
+  try{const all=JSON.parse(localStorage.getItem('rafturi.orders')||'[]');all.push({...S.order,contact:v});localStorage.setItem('rafturi.orders',JSON.stringify(all))}catch(err){}
+  S.cart=[];S.form={};save();$('ck-form').reset();go('done');
+});
+addEventListener('claude:export',e=>e.detail.setRows('#offers',PRODUCTS.flatMap(p=>p.offers.map(o=>({Produs:p.name+', '+p.pack,Magazin:STORES[o.s].name,'Preț':lei(o.p),'Preț pe unitate':unit(p,o.p)?lei(unit(p,o.p).v)+unit(p,o.p).l:'',Stoc:STOCK[o.stock][0],Link:o.url})))));
+
+function start(d){
+  load();
+  if(d&&d.view){S={...S,...d};S.cart=(S.cart||[]).filter(i=>prod(i.pid)&&STORES[i.s])}
+  $('q').value=S.q;$('p-sort').value=S.psort;$('o-sort').value=S.sort;$('f-max').value=S.max;$('f-stock').checked=S.onlyStock;
+  FIELDS.forEach(f=>$('ck-'+f).value=S.form[f]||'');
+  render();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+</script>
+</body>
+</html>
