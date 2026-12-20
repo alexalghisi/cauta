@@ -835,7 +835,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();A[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{
   const t=e.target,id=t.id;
-  if(id==='q'){S.q=t.value;refreshQ();renderSugg()}
+  if(id==='q'){S.q=t.value;if(S.q.trim()&&S.f.cat&&S.view==='home'){S.f.cat='';history.replaceState(null,'',location.pathname+location.search);draw()}else refreshQ();renderSugg()}
   else if(id==='sort'){S.sort=t.value;drawRes()}
   else if(id==='f-min'){S.f.min=t.value;drawRes()}
   else if(id==='f-max'){S.f.max=t.value;drawRes()}
